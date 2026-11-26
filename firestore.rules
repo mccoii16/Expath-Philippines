@@ -1,0 +1,868 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL HARDENED PRIMITIVES
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAuth() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() > 3
+        && request.auth.token.email.size() <= 160
+        && request.auth.token.email_verified == true;
+    }
+
+    function authEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function emailToKey(email) {
+      return email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isVerifiedAuth() && authEmailLower() == 'martiligando@gmail.com';
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/crmUsers/$(emailToKey(request.auth.token.email));
+    }
+
+    function hasActiveUserDoc() {
+      return exists(userDocPath())
+        && get(userDocPath()).data.status == 'active'
+        && get(userDocPath()).data.email.lower() == authEmailLower();
+    }
+
+    function isSuperAdmin() {
+      return isBootstrappedSuperAdmin()
+        || (isVerifiedAuth() && hasActiveUserDoc() && get(userDocPath()).data.role == 'super_admin');
+    }
+
+    function isAdminOrSuper() {
+      return isBootstrappedSuperAdmin()
+        || (isVerifiedAuth() && hasActiveUserDoc() && get(userDocPath()).data.role in ['super_admin', 'admin']);
+    }
+
+    function isActiveCrmUser() {
+      return isBootstrappedSuperAdmin()
+        || (isVerifiedAuth() && hasActiveUserDoc() && get(userDocPath()).data.role in ['super_admin', 'admin', 'staff']);
+    }
+
+    function isNonEmptyStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return isNonEmptyStr(val, 5, 160) && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATION BLUEPRINTS (Anti-Update-Gap Helpers)
+    // =========================================================================
+    function isValidCrmUser(data) {
+      return data.keys().hasAll([
+          'email', 'name', 'role', 'status', 'uid', 'timezone',
+          'themePreference', 'createdByEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'name', 'role', 'status', 'uid', 'timezone',
+          'themePreference', 'createdByEmail', 'createdAt', 'updatedAt', 'lastLoginAt'
+        ])
+        && isValidEmail(data.email)
+        && isNonEmptyStr(data.name, 1, 120)
+        && data.role in ['super_admin', 'admin', 'staff']
+        && data.status in ['active', 'inactive']
+        && isBoundedStr(data.uid, 128)
+        && isNonEmptyStr(data.timezone, 2, 64)
+        && data.themePreference in ['light', 'dark', 'system']
+        && isBoundedStr(data.createdByEmail, 160)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp);
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'referenceId', 'fullName', 'email', 'phone', 'nationality',
+          'service', 'currentLocation', 'message', 'consent', 'status',
+          'assignedTo', 'assignedToName', 'convertedLeadId', 'leadSource',
+          'submissionPage', 'landingPage', 'referringUrl',
+          'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'fullName', 'email', 'phone', 'nationality',
+          'service', 'currentLocation', 'message', 'consent', 'status',
+          'assignedTo', 'assignedToName', 'convertedLeadId', 'leadSource',
+          'submissionPage', 'landingPage', 'referringUrl',
+          'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm',
+          'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.referenceId, 4, 32)
+        && isNonEmptyStr(data.fullName, 2, 120)
+        && isValidEmail(data.email)
+        && isBoundedStr(data.phone, 32)
+        && isBoundedStr(data.nationality, 100)
+        && isNonEmptyStr(data['service'], 2, 120)
+        && isBoundedStr(data.currentLocation, 120)
+        && isNonEmptyStr(data.message, 10, 3000)
+        && data.consent == true
+        && data.status in ['new', 'read', 'responded', 'converted_to_lead', 'archived', 'spam']
+        && isBoundedStr(data.assignedTo, 160)
+        && isBoundedStr(data.assignedToName, 120)
+        && isBoundedStr(data.convertedLeadId, 128)
+        && isBoundedStr(data.leadSource, 100)
+        && isBoundedStr(data.submissionPage, 200)
+        && isBoundedStr(data.landingPage, 200)
+        && isBoundedStr(data.referringUrl, 500)
+        && isBoundedStr(data.utmSource, 120)
+        && isBoundedStr(data.utmMedium, 120)
+        && isBoundedStr(data.utmCampaign, 120)
+        && isBoundedStr(data.utmContent, 120)
+        && isBoundedStr(data.utmTerm, 120)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiryNote(data) {
+      return data.keys().hasAll([
+          'inquiryId', 'body', 'authorUid', 'authorEmail', 'authorName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'inquiryId', 'body', 'authorUid', 'authorEmail', 'authorName', 'createdAt'
+        ])
+        && isValidId(data.inquiryId)
+        && isNonEmptyStr(data.body, 1, 2000)
+        && isNonEmptyStr(data.authorUid, 1, 128)
+        && isValidEmail(data.authorEmail)
+        && isNonEmptyStr(data.authorName, 1, 120)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'nationality', 'currentLocation',
+          'service', 'stage', 'priority', 'source', 'assignedTo', 'assignedToName',
+          'originalInquiryId', 'consultationDate', 'nextFollowUpAt', 'lastContactAt',
+          'summary', 'lossReason', 'archived', 'utmSource', 'utmMedium', 'utmCampaign',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'nationality', 'currentLocation',
+          'service', 'stage', 'priority', 'source', 'assignedTo', 'assignedToName',
+          'originalInquiryId', 'consultationDate', 'nextFollowUpAt', 'lastContactAt',
+          'summary', 'lossReason', 'archived', 'utmSource', 'utmMedium', 'utmCampaign',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.fullName, 2, 120)
+        && isBoundedStr(data.email, 160)
+        && isBoundedStr(data.phone, 32)
+        && isBoundedStr(data.nationality, 100)
+        && isBoundedStr(data.currentLocation, 120)
+        && isNonEmptyStr(data['service'], 2, 120)
+        && data.stage in [
+          'new_lead', 'contacted', 'qualified', 'consultation_scheduled',
+          'follow_up_required', 'converted', 'lost'
+        ]
+        && data.priority in ['low', 'normal', 'high', 'urgent']
+        && isBoundedStr(data.source, 100)
+        && isBoundedStr(data.assignedTo, 160)
+        && isBoundedStr(data.assignedToName, 120)
+        && isBoundedStr(data.originalInquiryId, 128)
+        && isBoundedStr(data.consultationDate, 64)
+        && isBoundedStr(data.nextFollowUpAt, 64)
+        && isBoundedStr(data.lastContactAt, 64)
+        && isBoundedStr(data.summary, 3000)
+        && isBoundedStr(data.lossReason, 500)
+        && data.archived is bool
+        && isBoundedStr(data.utmSource, 120)
+        && isBoundedStr(data.utmMedium, 120)
+        && isBoundedStr(data.utmCampaign, 120)
+        && isNonEmptyStr(data.createdByUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeadNote(data) {
+      return data.keys().hasAll([
+          'leadId', 'body', 'authorUid', 'authorEmail', 'authorName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'leadId', 'body', 'authorUid', 'authorEmail', 'authorName', 'createdAt'
+        ])
+        && isValidId(data.leadId)
+        && isNonEmptyStr(data.body, 1, 2000)
+        && isNonEmptyStr(data.authorUid, 1, 128)
+        && isValidEmail(data.authorEmail)
+        && isNonEmptyStr(data.authorName, 1, 120)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCommunication(data) {
+      return data.keys().hasAll([
+          'leadId', 'channel', 'summary', 'outcome', 'communicatedAt',
+          'authorUid', 'authorEmail', 'authorName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'leadId', 'channel', 'summary', 'outcome', 'communicatedAt',
+          'authorUid', 'authorEmail', 'authorName', 'createdAt'
+        ])
+        && isValidId(data.leadId)
+        && data.channel in [
+          'email', 'phone_call', 'whatsapp', 'messenger',
+          'consultation', 'in_person_meeting', 'other'
+        ]
+        && isNonEmptyStr(data.summary, 1, 2000)
+        && isBoundedStr(data.outcome, 500)
+        && isNonEmptyStr(data.communicatedAt, 4, 64)
+        && isNonEmptyStr(data.authorUid, 1, 128)
+        && isValidEmail(data.authorEmail)
+        && isNonEmptyStr(data.authorName, 1, 120)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFollowUp(data) {
+      return data.keys().hasAll([
+          'leadId', 'leadName', 'service', 'title', 'notes', 'dueAt',
+          'assignedTo', 'assignedToName', 'status', 'completedAt',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'leadId', 'leadName', 'service', 'title', 'notes', 'dueAt',
+          'assignedTo', 'assignedToName', 'status', 'completedAt',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.leadId)
+        && isNonEmptyStr(data.leadName, 1, 120)
+        && isBoundedStr(data['service'], 120)
+        && isNonEmptyStr(data.title, 2, 200)
+        && isBoundedStr(data.notes, 2000)
+        && isNonEmptyStr(data.dueAt, 4, 64)
+        && isBoundedStr(data.assignedTo, 160)
+        && isBoundedStr(data.assignedToName, 120)
+        && data.status in ['pending', 'completed', 'cancelled']
+        && isBoundedStr(data.completedAt, 64)
+        && isNonEmptyStr(data.createdByUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'clientName', 'service', 'quote', 'rating', 'source', 'reviewDate',
+          'status', 'featured', 'displayOrder', 'photoUrl', 'screenshotUrl',
+          'consentConfirmed', 'internalNotes', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'service', 'quote', 'rating', 'source', 'reviewDate',
+          'status', 'featured', 'displayOrder', 'photoUrl', 'screenshotUrl',
+          'consentConfirmed', 'internalNotes', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.clientName, 1, 120)
+        && isNonEmptyStr(data['service'], 2, 120)
+        && isNonEmptyStr(data.quote, 10, 2000)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && isNonEmptyStr(data.source, 1, 80)
+        && isBoundedStr(data.reviewDate, 32)
+        && data.status in ['draft', 'published', 'archived']
+        && data.featured is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 10000
+        && isBoundedStr(data.photoUrl, 500)
+        && isBoundedStr(data.screenshotUrl, 500)
+        && data.consentConfirmed is bool
+        && isBoundedStr(data.internalNotes, 1000)
+        && isNonEmptyStr(data.createdByUid, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicTestimonial(data) {
+      return data.keys().hasAll([
+          'clientName', 'service', 'quote', 'rating', 'source',
+          'reviewDate', 'featured', 'displayOrder', 'photoUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'service', 'quote', 'rating', 'source',
+          'reviewDate', 'featured', 'displayOrder', 'photoUrl', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.clientName, 1, 120)
+        && isNonEmptyStr(data['service'], 2, 120)
+        && isNonEmptyStr(data.quote, 10, 2000)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && isNonEmptyStr(data.source, 1, 80)
+        && isBoundedStr(data.reviewDate, 32)
+        && data.featured is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 10000
+        && isBoundedStr(data.photoUrl, 500)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'actorUid', 'actorEmail', 'actorName', 'actorRole',
+          'action', 'entityType', 'entityId', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid', 'actorEmail', 'actorName', 'actorRole',
+          'action', 'entityType', 'entityId', 'summary', 'createdAt'
+        ])
+        && isNonEmptyStr(data.actorUid, 1, 128)
+        && isValidEmail(data.actorEmail)
+        && isNonEmptyStr(data.actorName, 1, 120)
+        && data.actorRole in ['super_admin', 'admin', 'staff']
+        && isNonEmptyStr(data.action, 2, 80)
+        && isNonEmptyStr(data.entityType, 2, 64)
+        && isBoundedStr(data.entityId, 128)
+        && isNonEmptyStr(data.summary, 2, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'type', 'title', 'body', 'link', 'targetEmail',
+          'readByEmails', 'createdByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'type', 'title', 'body', 'link', 'targetEmail',
+          'readByEmails', 'createdByUid', 'createdAt'
+        ])
+        && data.type in ['inquiry', 'lead_assigned', 'lead_converted', 'follow_up', 'testimonial', 'system']
+        && isNonEmptyStr(data.title, 2, 160)
+        && isNonEmptyStr(data.body, 2, 400)
+        && isBoundedStr(data.link, 200)
+        && isBoundedStr(data.targetEmail, 160)
+        && data.readByEmails is list && data.readByEmails.size() <= 50
+        && (data.readByEmails.size() == 0 || data.readByEmails[0] is string)
+        && isNonEmptyStr(data.createdByUid, 1, 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidIntegration(data) {
+      return data.keys().hasAll([
+          'provider', 'status', 'spreadsheetTitle', 'syncInquiries', 'syncLeads',
+          'syncFollowUps', 'syncSummary', 'includeSensitiveFields',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'provider', 'status', 'spreadsheetTitle', 'syncInquiries', 'syncLeads',
+          'syncFollowUps', 'syncSummary', 'includeSensitiveFields',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.provider in ['google_sheets']
+        && data.status in ['not_connected', 'configured']
+        && isBoundedStr(data.spreadsheetTitle, 160)
+        && data.syncInquiries is bool
+        && data.syncLeads is bool
+        && data.syncFollowUps is bool
+        && data.syncSummary is bool
+        && data.includeSensitiveFields is bool
+        && isValidEmail(data.updatedByEmail)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncJob(data) {
+      return data.keys().hasAll([
+          'provider', 'status', 'summary', 'triggeredByEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'provider', 'status', 'summary', 'triggeredByEmail', 'createdAt'
+        ])
+        && isNonEmptyStr(data.provider, 2, 64)
+        && data.status in ['not_connected', 'queued', 'completed', 'failed']
+        && isNonEmptyStr(data.summary, 2, 500)
+        && isValidEmail(data.triggeredByEmail)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'defaultLeadPriority', 'defaultFollowUpDays', 'defaultTimezone',
+          'leadSources', 'inquiryRetentionDays', 'archiveRetentionDays',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'defaultLeadPriority', 'defaultFollowUpDays', 'defaultTimezone',
+          'leadSources', 'inquiryRetentionDays', 'archiveRetentionDays',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.defaultLeadPriority in ['low', 'normal', 'high', 'urgent']
+        && data.defaultFollowUpDays is int && data.defaultFollowUpDays >= 1 && data.defaultFollowUpDays <= 90
+        && isNonEmptyStr(data.defaultTimezone, 2, 64)
+        && data.leadSources is list && data.leadSources.size() <= 30
+        && (data.leadSources.size() == 0 || data.leadSources[0] is string)
+        && data.inquiryRetentionDays is int && data.inquiryRetentionDays >= 30 && data.inquiryRetentionDays <= 3650
+        && data.archiveRetentionDays is int && data.archiveRetentionDays >= 30 && data.archiveRetentionDays <= 3650
+        && isValidEmail(data.updatedByEmail)
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 1. CRM USERS (Trusted RBAC Directory)
+    // =========================================================================
+    match /crmUsers/{userKey} {
+      allow get: if isVerifiedAuth()
+        && isValidId(userKey)
+        && (emailToKey(request.auth.token.email) == userKey || isActiveCrmUser());
+
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(userKey)
+        && isValidCrmUser(incoming())
+        && emailToKey(incoming().email) == userKey
+        && incoming().createdByEmail.lower() == authEmailLower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isBootstrappedSuperAdmin()
+            && userKey == 'martiligando_gmail_com'
+            && incoming().email.lower() == 'martiligando@gmail.com'
+            && incoming().role == 'super_admin'
+            && incoming().status == 'active')
+          || isSuperAdmin()
+        );
+
+      allow update: if isVerifiedAuth()
+        && isValidId(userKey)
+        && isValidCrmUser(incoming())
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdByEmail == existing().createdByEmail
+        && incoming().updatedAt == request.time
+        // Protect bootstrapped initial super admin from demotion or deactivation
+        && (userKey != 'martiligando_gmail_com' || (incoming().role == 'super_admin' && incoming().status == 'active'))
+        && (
+          // Action 1: Super admin manages roles, status, or profile
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'role', 'status', 'timezone', 'themePreference', 'uid', 'lastLoginAt', 'updatedAt'
+          ]))
+          ||
+          // Action 2: Active user updates own profile/preferences/login timestamp only
+          (isActiveCrmUser()
+            && emailToKey(request.auth.token.email) == userKey
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'timezone', 'themePreference', 'uid', 'lastLoginAt', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isSuperAdmin()
+        && isValidId(userKey)
+        && userKey != 'martiligando_gmail_com';
+    }
+
+    // =========================================================================
+    // 2. INQUIRIES (Public Validated Create, Private CRM Management)
+    // =========================================================================
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().assignedTo == ''
+        && incoming().assignedToName == ''
+        && incoming().convertedLeadId == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().referenceId == existing().referenceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isActiveCrmUser()
+        && (
+          // Action 1: Status, read state, or assignment update (cannot alter convertedLeadId)
+          (incoming().convertedLeadId == existing().convertedLeadId
+            && incoming().status != 'converted_to_lead'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'assignedTo', 'assignedToName', 'updatedAt'
+            ]))
+          ||
+          // Action 2: Atomic conversion to Lead (duplicate prevention + existsAfter)
+          (existing().convertedLeadId == ''
+            && isValidId(incoming().convertedLeadId)
+            && incoming().status == 'converted_to_lead'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'convertedLeadId', 'updatedAt'
+            ])
+            && existsAfter(/databases/$(database)/documents/leads/$(incoming().convertedLeadId)))
+          ||
+          // Action 3: Admin correction/archival (cannot spoof convertedLeadId)
+          (isAdminOrSuper()
+            && incoming().convertedLeadId == existing().convertedLeadId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'assignedTo', 'assignedToName', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isValidId(inquiryId) && isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 3. INQUIRY NOTES
+    // =========================================================================
+    match /inquiryNotes/{noteId} {
+      allow get: if isValidId(noteId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(noteId)
+        && isValidInquiryNote(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail.lower() == authEmailLower()
+        && incoming().createdAt == request.time
+        && isActiveCrmUser()
+        && exists(/databases/$(database)/documents/inquiries/$(incoming().inquiryId));
+
+      allow update: if false;
+
+      allow delete: if isValidId(noteId)
+        && isVerifiedAuth()
+        && (isAdminOrSuper() || (isActiveCrmUser() && existing().authorUid == request.auth.uid));
+    }
+
+    // =========================================================================
+    // 4. LEADS (CRM Pipeline)
+    // =========================================================================
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isActiveCrmUser()
+        && (incoming().originalInquiryId == ''
+          || (isValidId(incoming().originalInquiryId)
+            && exists(/databases/$(database)/documents/inquiries/$(incoming().originalInquiryId))
+            && get(/databases/$(database)/documents/inquiries/$(incoming().originalInquiryId)).data.convertedLeadId == ''));
+
+      allow update: if isVerifiedAuth()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().originalInquiryId == existing().originalInquiryId
+        && incoming().updatedAt == request.time
+        && isActiveCrmUser()
+        && (
+          // Action 1: Stage / Pipeline transition
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'stage', 'lossReason', 'updatedAt'
+          ])
+          ||
+          // Action 2: Contact / Follow-up timestamp sync
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastContactAt', 'nextFollowUpAt', 'consultationDate', 'updatedAt'
+          ])
+          ||
+          // Action 3: Lead details & assignment edit
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'email', 'phone', 'nationality', 'currentLocation',
+            'service', 'stage', 'priority', 'source', 'assignedTo', 'assignedToName',
+            'consultationDate', 'nextFollowUpAt', 'lastContactAt',
+            'summary', 'lossReason', 'archived', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(leadId) && isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 5. LEAD NOTES
+    // =========================================================================
+    match /leadNotes/{noteId} {
+      allow get: if isValidId(noteId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(noteId)
+        && isValidLeadNote(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail.lower() == authEmailLower()
+        && incoming().createdAt == request.time
+        && isActiveCrmUser()
+        && exists(/databases/$(database)/documents/leads/$(incoming().leadId));
+
+      allow update: if false;
+
+      allow delete: if isValidId(noteId)
+        && isVerifiedAuth()
+        && (isAdminOrSuper() || (isActiveCrmUser() && existing().authorUid == request.auth.uid));
+    }
+
+    // =========================================================================
+    // 6. COMMUNICATIONS
+    // =========================================================================
+    match /communications/{commId} {
+      allow get: if isValidId(commId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(commId)
+        && isValidCommunication(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail.lower() == authEmailLower()
+        && incoming().createdAt == request.time
+        && isActiveCrmUser()
+        && exists(/databases/$(database)/documents/leads/$(incoming().leadId));
+
+      allow update: if false;
+
+      allow delete: if isValidId(commId) && isAdminOrSuper();
+    }
+
+    // =========================================================================
+    // 7. FOLLOW-UPS
+    // =========================================================================
+    match /followUps/{followUpId} {
+      allow get: if isValidId(followUpId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(followUpId)
+        && isValidFollowUp(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isActiveCrmUser()
+        && exists(/databases/$(database)/documents/leads/$(incoming().leadId));
+
+      allow update: if isVerifiedAuth()
+        && isValidId(followUpId)
+        && isValidFollowUp(incoming())
+        && incoming().leadId == existing().leadId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isActiveCrmUser()
+        // Terminal State Lock: once completed, only Admin/SuperAdmin can modify
+        && (existing().status != 'completed' || isAdminOrSuper())
+        && (
+          // Action 1: Complete or cancel follow-up
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'completedAt', 'notes', 'updatedAt'
+          ])
+          ||
+          // Action 2: Reschedule or reassign follow-up
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'notes', 'dueAt', 'assignedTo', 'assignedToName', 'status', 'completedAt', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(followUpId) && isAdminOrSuper();
+    }
+
+    // =========================================================================
+    // 8. TESTIMONIALS (Private CMS Master)
+    // =========================================================================
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdminOrSuper()
+          || (isActiveCrmUser() && incoming().status == 'draft')
+        );
+
+      allow update: if isVerifiedAuth()
+        && isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().updatedAt == request.time
+        && isAdminOrSuper()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientName', 'service', 'quote', 'rating', 'source', 'reviewDate',
+          'status', 'featured', 'displayOrder', 'photoUrl', 'screenshotUrl',
+          'consentConfirmed', 'internalNotes', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(testimonialId) && isAdminOrSuper();
+    }
+
+    // =========================================================================
+    // 9. PUBLIC TESTIMONIALS (Public-Safe Split Collection)
+    // =========================================================================
+    match /publicTestimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId);
+      allow list: if true;
+
+      allow create: if isVerifiedAuth()
+        && isValidId(testimonialId)
+        && isValidPublicTestimonial(incoming())
+        && incoming().updatedAt == request.time
+        && isAdminOrSuper();
+
+      allow update: if isVerifiedAuth()
+        && isValidId(testimonialId)
+        && isValidPublicTestimonial(incoming())
+        && incoming().updatedAt == request.time
+        && isAdminOrSuper()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientName', 'service', 'quote', 'rating', 'source',
+          'reviewDate', 'featured', 'displayOrder', 'photoUrl', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(testimonialId) && isAdminOrSuper();
+    }
+
+    // =========================================================================
+    // 10. ACTIVITY LOGS (Immutable Audit Trail)
+    // =========================================================================
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(logId)
+        && isValidActivityLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().actorEmail.lower() == authEmailLower()
+        && incoming().createdAt == request.time
+        && isActiveCrmUser();
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 11. NOTIFICATIONS
+    // =========================================================================
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isActiveCrmUser();
+      allow list: if isActiveCrmUser();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && isActiveCrmUser();
+
+      allow update: if isVerifiedAuth()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdByUid == existing().createdByUid
+        && isActiveCrmUser()
+        && incoming().readByEmails.hasAll(existing().readByEmails)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['readByEmails']);
+
+      allow delete: if isValidId(notificationId) && isAdminOrSuper();
+    }
+
+    // =========================================================================
+    // 12. INTEGRATIONS (Google Sheets Prep)
+    // =========================================================================
+    match /integrations/{integrationId} {
+      allow get: if isValidId(integrationId) && isAdminOrSuper();
+      allow list: if isAdminOrSuper();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(integrationId)
+        && isValidIntegration(incoming())
+        && incoming().updatedAt == request.time
+        && isSuperAdmin();
+
+      allow update: if isVerifiedAuth()
+        && isValidId(integrationId)
+        && isValidIntegration(incoming())
+        && incoming().provider == existing().provider
+        && incoming().updatedAt == request.time
+        && isSuperAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'spreadsheetTitle', 'syncInquiries', 'syncLeads',
+          'syncFollowUps', 'syncSummary', 'includeSensitiveFields',
+          'updatedByEmail', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 13. SYNC JOBS
+    // =========================================================================
+    match /syncJobs/{jobId} {
+      allow get: if isValidId(jobId) && isAdminOrSuper();
+      allow list: if isAdminOrSuper();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(jobId)
+        && isValidSyncJob(incoming())
+        && incoming().createdAt == request.time
+        && isSuperAdmin();
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 14. SYSTEM SETTINGS
+    // =========================================================================
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && isActiveCrmUser();
+      allow list: if isAdminOrSuper();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(settingId)
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isSuperAdmin();
+
+      allow update: if isVerifiedAuth()
+        && isValidId(settingId)
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isSuperAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultLeadPriority', 'defaultFollowUpDays', 'defaultTimezone',
+          'leadSources', 'inquiryRetentionDays', 'archiveRetentionDays',
+          'updatedByEmail', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

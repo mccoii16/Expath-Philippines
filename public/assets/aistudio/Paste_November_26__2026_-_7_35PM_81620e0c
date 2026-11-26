@@ -1,0 +1,981 @@
+# EXPATH PHILIPPINES — Premium Website Redesign
+
+## Project objective
+
+Build an award-winning, production-ready, multi-page website for **Expath Philippines**, a Philippine visa and immigration consultancy.
+
+The quality bar is a website that could compete for Awwwards Site of the Day or recognition on CSS Design Awards.
+
+The website must feel like a premium international consultancy with the sophistication of a luxury travel brand, the credibility of an established professional services company, and the visual storytelling of a contemporary editorial website.
+
+This is a complete redesign of an existing company website, not a new fictional company.
+
+### Reference websites
+
+**Brand identity and company information:**
+https://www.expathph.com/
+
+Use this website as the authoritative source for:
+
+- Original Expath Philippines logo
+- Brand colors
+- Company name and information
+- About the company
+- Contact information
+- Office address and business hours
+- Existing inquiry and consultation forms
+- Social media links
+- Verified testimonials and credentials
+
+Preserve the original brand identity while completely reimagining its visual presentation.
+
+**Service information reference:**
+https://cgconsulting.ph/
+
+Use C&G exclusively as a factual research reference for the Philippine visa and immigration services specified below.
+
+Research the service descriptions, eligibility, benefits, requirements, application procedures and frequently asked questions.
+
+Rewrite all information using original wording, a different content structure, and Expath's professional brand voice. Do not reproduce C&G's website design, marketing copy, testimonials, pricing, company achievements, accreditations or proprietary assets.
+
+Cross-check immigration requirements against current official Philippine government sources, particularly the Bureau of Immigration and Philippine Retirement Authority.
+
+If the original Expath website or any reference is inaccessible, do not invent missing company information. Keep existing project assets and integrations where available and identify information requiring owner verification.
+
+## 1. Art direction
+
+The visual direction is premium, editorial, confident, sophisticated, minimal and human.
+
+Combine the design qualities of:
+
+- Award-winning creative agency websites
+- Luxury travel editorial websites
+- High-end international consultancy websites
+- Contemporary architectural portfolios
+- Modern professional services brands
+
+Use an asymmetric editorial grid, large typography, generous whitespace, full-bleed photography and intentional visual pacing.
+
+The website should feel custom-designed by an experienced creative director and UI/UX team, not assembled using a pre-made AI website template.
+
+Avoid:
+
+- Generic SaaS-style layouts
+- Excessive rounded cards
+- Repetitive three-column card grids
+- Purple and blue AI-generated gradients
+- Unnecessary glassmorphism
+- Excessive pill-shaped buttons
+- Floating decorative badges
+- Generic illustrations of passports and airplanes
+- Repetitive checkmark feature cards
+- Excessive shadows
+- Overused corporate stock photography
+- Every section having the same layout
+- Small, cramped typography
+- Unnecessary decorative elements
+
+Each section must have a distinct composition while maintaining a consistent visual identity.
+
+Use visual storytelling to communicate the experience of moving to, working in, retiring in and building a life in the Philippines.
+
+## 2. Branding and color system
+
+Preserve the existing Expath Philippines branding.
+
+The core palette should be based on:
+
+- Deep navy blue
+- Signature Expath yellow
+- Black
+- White
+- Warm off-white for editorial backgrounds
+
+Suggested initial design tokens:
+
+- Deep navy: #101C34
+- Accent yellow: #F5C400
+- Black: #111111
+- Off-white: #F6F5F0
+- White: #FFFFFF
+
+Extract and prioritize the actual brand colors from the original Expath logo where available.
+
+Use yellow intentionally as a visual accent for important actions, highlighted typography, animated lines and navigation indicators.
+
+Do not overwhelm the website with yellow backgrounds or apply yellow to every section.
+
+Alternate between bright editorial sections, immersive navy sections and cinematic photographic compositions.
+
+Maintain strong color contrast and accessibility.
+
+## 3. Typography and spacing
+
+Typography must be one of the defining characteristics of this website.
+
+Use large, expressive headlines that create an immediate visual impact.
+
+Recommended font pairing:
+
+- Primary display font: Manrope, Sora or a similar premium contemporary typeface
+- Secondary editorial font: Playfair Display or Cormorant Garamond, used selectively
+- Body font: Inter or Manrope
+
+Choose one cohesive pairing rather than using all suggested fonts.
+
+Use fluid typography with CSS clamp().
+
+Desktop typography guidelines:
+
+- Hero headline: 88–120px
+- Major section headlines: 56–84px
+- Secondary headings: 36–48px
+- Supporting headings: 24–32px
+- Body text: 17–20px
+- Editorial labels: 11–13px with controlled letter spacing
+
+Use tight but readable heading line heights and comfortable body text line heights.
+
+Do not make every headline extremely bold. Combine medium, regular and bold font weights to establish a refined visual hierarchy.
+
+Desktop layout guidelines:
+
+- Maximum content width: approximately 1440–1600px
+- 12-column asymmetric editorial grid
+- Horizontal margins: 5–8% of viewport
+- Major section spacing: 120–180px
+- Internal component spacing: 24–48px
+- Allow important photography to extend beyond the normal container width
+
+Use generous breathing room between elements.
+
+On mobile, preserve the oversized typography and editorial character while adapting it to smaller screens without overflow.
+
+## 4. Website architecture
+
+Build actual independent pages and URL routes.
+
+Required pages:
+
+- Home: /
+- About Us: /about
+- Services Overview: /services
+- SRRV Retirement Visa: /services/srrv-retirement-visa
+- 13A Marriage Visa: /services/13a-marriage-visa
+- 9G Working Visa: /services/9g-working-visa
+- 9A Tourist Visa Extension: /services/9a-tourist-visa-extension
+- Motion for Reconsideration: /services/motion-for-reconsideration
+- Visa Downgrade: /services/visa-downgrade
+- Emigration Clearance Certificate: /services/ecc
+- Frequently Asked Questions: /faq
+- Contact Us: /contact
+- Privacy Policy: /privacy-policy
+- Terms and Conditions: /terms
+
+Use reusable layouts and components while giving each individual service page a distinct photographic and editorial identity.
+
+The browser back and forward buttons, direct URL navigation and page refresh must work correctly.
+
+Do not simulate separate pages using homepage anchor links.
+
+## 5. Header and animated mega menu
+
+Create a premium floating navigation system.
+
+Desktop navigation:
+
+- Expath Philippines logo
+- Home
+- Services
+- About Us
+- FAQs
+- Contact
+- Book a Consultation button
+
+The header should initially be transparent over the homepage hero where contrast allows.
+
+As the visitor scrolls, transform the header smoothly into a compact sticky navigation bar with a subtle background blur.
+
+Avoid excessive border radius. The navigation should feel elegant and architectural.
+
+### Services mega menu
+
+Create a spacious, animated mega menu with three service categories.
+
+**Residency & Long-Term Stay**
+
+- SRRV — Special Resident Retiree's Visa
+- 13A — Marriage Visa
+
+**Employment & Tourist Visas**
+
+- 9G — Pre-Arranged Employment Visa
+- 9A — Tourist Visa Extension
+
+**Immigration Assistance**
+
+- Motion for Reconsideration
+- Visa Downgrade
+- ECC — Emigration Clearance Certificate
+
+Each service should have:
+
+- Service title
+- Short descriptive subtitle
+- Subtle animated arrow
+- Clear clickable area
+- Direct link to its dedicated page
+
+On the right side of the mega menu, include an editorial featured-service panel with photography and a short headline.
+
+When hovering over a service, smoothly update the featured panel's image and descriptive text.
+
+### Mega menu animation
+
+- Smooth height expansion
+- Staggered entrance of menu items
+- Subtle background dimming
+- Animated image crossfades
+- Sliding underline or indicator
+- Smooth exit animation
+- No layout jumping or abrupt disappearance
+
+The menu must work with hover, click, keyboard navigation and touch interactions.
+
+On mobile, transform it into a full-screen navigation experience with expandable service categories and staggered text animations.
+
+## 6. Homepage
+
+### Section 01 — Immersive full-screen hero
+
+Build a cinematic hero occupying approximately 100svh.
+
+Suggested headline:
+
+**Your next chapter.  
+Starts in the Philippines.**
+
+Use a visually distinctive headline composition, with one important phrase highlighted through the signature yellow accent or contrasting editorial typography.
+
+Supporting text:
+
+Professional guidance for your Philippine visa, residency and immigration journey.
+
+Primary CTA: Find Your Visa
+
+Secondary CTA: Book a Consultation
+
+Use cinematic photography that communicates life in the Philippines, such as modern cityscapes, tropical coastal landscapes, international couples or retirees enjoying their new life.
+
+Use a slow, subtle image movement or cinematic background transition.
+
+Introduce a gentle text reveal on initial page load, using line masks and staggered animation.
+
+Include a minimal animated scroll indicator and small editorial location label where appropriate.
+
+The hero should immediately establish trust, aspiration and premium quality.
+
+Do not use a standard centered SaaS hero with floating feature cards.
+
+### Section 02 — Brand statement marquee
+
+Create an elegant horizontal scrolling typography marquee.
+
+Suggested words:
+
+LIVE — WORK — RETIRE — EXPLORE — BELONG
+
+Use oversized outlined or solid typography with small graphic separators.
+
+The marquee should feel like part of the brand identity rather than an advertising banner.
+
+Use a restrained animation speed and respect reduced-motion preferences.
+
+### Section 03 — Introduction to Expath
+
+Create a spacious asymmetric editorial section.
+
+Small eyebrow label:
+
+YOUR JOURNEY, SIMPLIFIED
+
+Main headline:
+
+**A world of possibilities.  
+One clear way forward.**
+
+Use original company information from Expath's existing website to introduce the business, its approach and its purpose.
+
+Place a large editorial photograph opposite the typography, with a smaller overlapping visual element only if it strengthens the composition.
+
+Include a subtle scroll-driven image reveal.
+
+CTA: Discover Expath
+
+Do not invent company statistics, years of experience or client numbers.
+
+### Section 04 — Find the right visa
+
+Create an interactive service discovery section.
+
+Headline:
+
+**Different journeys.  
+The right visa for yours.**
+
+Feature four primary pathways:
+
+- I want to retire in the Philippines — SRRV
+- I am married to a Filipino citizen — 13A
+- I want to work in the Philippines — 9G
+- I want to extend my visit — 9A
+
+Use an interactive editorial layout instead of a conventional four-card grid.
+
+Desktop direction:
+
+Create four large horizontal service rows with oversized index numbers, service names, short descriptions and animated directional arrows.
+
+When the visitor hovers over a service, display or transition the corresponding photography in a dedicated visual area.
+
+Allow subtle image movement and typography transitions.
+
+Each service must link to its independent page.
+
+On mobile, use expandable or stacked service rows with visible navigation actions.
+
+### Section 05 — Immigration assistance
+
+Create a contrasting deep navy section.
+
+Headline:
+
+**When immigration gets complicated,  
+clarity matters.**
+
+Feature:
+
+- Motion for Reconsideration
+- Visa Downgrade
+- Emigration Clearance Certificate
+
+Use an elegant numbered list, split-screen composition or asymmetric panels.
+
+Communicate professionalism and reassurance without implying guaranteed government approval.
+
+Use animated dividing lines, refined yellow accents and understated hover interactions.
+
+CTA: Explore Immigration Services
+
+### Section 06 — Scroll-driven process
+
+Headline:
+
+**From uncertainty  
+to your next chapter.**
+
+Build a scroll-driven visual timeline showing the proposed client journey:
+
+01 — Initial consultation
+
+02 — Eligibility and requirements review
+
+03 — Document preparation
+
+04 — Application coordination
+
+05 — Updates and completion
+
+Confirm this workflow against Expath's actual service process before presenting it as an established company procedure.
+
+Animate a thin yellow progress line that draws itself as the visitor scrolls.
+
+Use oversized step numbers, meaningful descriptions and subtle image transitions.
+
+On desktop, create a sticky split-screen experience where one side remains anchored while the other side progresses through the steps.
+
+On mobile, convert it into a simple vertical timeline.
+
+Do not hijack or lock the visitor's scrolling.
+
+### Section 07 — Why Expath
+
+Create a visually distinctive trust-building section.
+
+Use verified information from the current Expath website.
+
+Communicate the company's actual strengths, approach, communication and client support.
+
+Use an editorial composition rather than generic icon cards.
+
+If verified credentials, partnerships, reviews or accreditations exist, integrate them tastefully.
+
+Do not fabricate:
+
+- Government accreditation
+- Success rates
+- Number of clients
+- Years of experience
+- Awards
+- Partnerships
+- Client logos
+
+### Section 08 — Visa discovery assistant
+
+Create a compact interactive feature titled:
+
+**Not sure which visa is right for you?**
+
+Allow the visitor to select their primary reason for staying in the Philippines:
+
+- Retirement
+- Marriage or family
+- Employment
+- Tourism
+- Resolving an immigration concern
+- Leaving the Philippines
+
+Based on the selection, show potentially relevant Expath services.
+
+Keep this experience concise and elegant.
+
+Animate transitions between selections and results.
+
+Clearly state that the result is preliminary guidance, not a determination of eligibility.
+
+Allow the visitor to proceed to the relevant service page or consultation form with their selected service prefilled.
+
+Do not require an account.
+
+### Section 09 — Client experiences
+
+Create an editorial testimonial section using only verified Expath testimonials.
+
+Avoid the standard three rounded testimonial cards.
+
+Use one large featured quotation at a time, with elegant typography and understated navigation.
+
+Use client photographs only where permission and genuine assets are available.
+
+If verified testimonials are unavailable, omit this section rather than generating fictional reviews.
+
+### Section 10 — Frequently asked questions
+
+Create a clean, accessible accordion.
+
+Suggested topics:
+
+- Which Philippine visa should I apply for?
+- Can I apply while already in the Philippines?
+- Can I extend my tourist visa?
+- Can I work while holding a Philippine visa?
+- How long does a visa application take?
+- What happens if my visa expires?
+- When is an exit clearance required?
+- How can Expath assist with my application?
+
+Provide original, accurate answers based on verified immigration information.
+
+Use smooth accordion height transitions and animated plus/minus indicators.
+
+### Section 11 — Consultation and contact
+
+Create a visually striking conversion section.
+
+Suggested headline:
+
+**Let's make your  
+next chapter happen.**
+
+Use a deep navy or brand-aligned photographic background.
+
+Preserve the existing Expath consultation form, including its actual fields, validation, submission destination and integrations.
+
+The visual presentation of the form may be redesigned, but its operational behavior must not be changed without authorization.
+
+Where possible, automatically preselect a service based on the page the visitor came from.
+
+Include clear loading, success and error states.
+
+Do not display a successful submission unless the inquiry has actually been transmitted.
+
+Preserve the company's existing contact methods.
+
+### Section 12 — Premium footer
+
+Create a spacious editorial footer.
+
+Include:
+
+- Original Expath logo
+- Short company introduction
+- Categorized service navigation
+- Company links
+- Verified contact details
+- Social media links
+- Privacy Policy
+- Terms and Conditions
+- Copyright information
+- Back-to-top interaction
+
+Consider using oversized EXPATH typography as a subtle visual signature at the bottom of the footer.
+
+Maintain accessibility and avoid unnecessary decorative effects.
+
+## 7. Individual service page content
+
+Use the following reference pages for factual research.
+
+### SRRV — Retirement Visa
+
+Reference:
+
+https://cgconsulting.ph/services/visas/srrv-special-resident-retirees-visa
+
+Cover:
+
+- What the SRRV is
+- Who may qualify
+- Available retirement visa options
+- Age and financial eligibility
+- Deposit considerations
+- Residency benefits
+- Dependents
+- Application process
+- Required documentation
+- Government fees and processing considerations
+- Frequently asked questions
+
+Visual direction: peaceful retirement, tropical surroundings, modern residential living and lifestyle photography.
+
+### 13A — Marriage Visa
+
+Reference:
+
+https://cgconsulting.ph/services/visas/13a-immigrant-visa-by-marriage
+
+Cover:
+
+- Marriage-based Philippine residency
+- Eligibility and applicable nationality requirements
+- Probationary and permanent stages
+- Marriage documentation
+- Residency benefits
+- Employment considerations
+- Application procedures
+- Dependents where applicable
+- Frequently asked questions
+
+Visual direction: international couples, family life and building a home together.
+
+### 9G — Working Visa
+
+Reference:
+
+https://cgconsulting.ph/services/visas/9g-pre-arranged-working-visa
+
+Cover:
+
+- Employer-sponsored employment authorization
+- Foreign employees and Philippine employers
+- Alien Employment Permit considerations
+- Application eligibility
+- Required employer and employee documentation
+- Application and renewal procedures
+- Visa validity
+- Changing employers
+- Dependent considerations
+- Frequently asked questions
+
+Visual direction: contemporary workplaces, international professionals and Philippine business districts.
+
+### 9A — Tourist Visa Extension
+
+Reference:
+
+https://cgconsulting.ph/services/visas/9a-tourist-visa-extension
+
+Cover:
+
+- Extending an authorized tourist stay
+- Nationality-dependent requirements
+- Extension options
+- ACR I-Card considerations
+- Maximum authorized stay considerations
+- Required documentation
+- Visa expiration
+- Application procedures
+- Frequently asked questions
+
+Visual direction: Philippine destinations, urban exploration, coastal landscapes and travel experiences.
+
+### Motion for Reconsideration
+
+Reference:
+
+https://cgconsulting.ph/services/visas/mr-motion-for-reconsideration
+
+Cover:
+
+- Purpose of a Motion for Reconsideration
+- Circumstances where reconsideration may be appropriate
+- Immigration decisions and adverse actions
+- Overstay-related situations where applicable
+- Supporting documentation
+- Case evaluation
+- Filing considerations
+- Possible outcomes
+- Frequently asked questions
+
+Explain that an MR does not automatically reverse an immigration decision.
+
+Visual direction: discreet, professional and reassuring. Emphasize consultation and case assessment.
+
+### Visa Downgrade
+
+Reference:
+
+https://cgconsulting.ph/services/visas/visa-downgrade
+
+Cover:
+
+- Purpose of a visa downgrade
+- Employment termination
+- Changes in visa sponsorship
+- Transitioning between immigration statuses
+- Expired or canceled visa considerations
+- Documentation
+- Processing procedures
+- Relationship to exit clearance
+- Frequently asked questions
+
+Visual direction: transition, professional guidance and moving forward.
+
+### ECC — Emigration Clearance Certificate
+
+Reference:
+
+https://cgconsulting.ph/services/visas/ecc-emigration-exit-clearance
+
+Cover:
+
+- Purpose of an ECC
+- Circumstances requiring exit clearance
+- ECC-A and ECC-B distinctions
+- Eligibility and applicable requirements
+- Required documents
+- Departure planning
+- Application procedures
+- Frequently asked questions
+
+Visual direction: departure, travel, modern airport architecture and journey completion.
+
+All service content must use original Expath wording.
+
+Do not transfer competitor-specific fees, service inclusions or company promises.
+
+Government fees, eligibility conditions and processing estimates must be verified using official sources before publication. Clearly communicate that requirements and approval decisions are subject to the relevant government agencies.
+
+## 8. Service detail page design system
+
+Every service page should be a comprehensive landing page capable of attracting organic search traffic and converting visitors into inquiries.
+
+Include:
+
+1. Breadcrumb navigation
+2. Cinematic service-specific hero
+3. Large service title and concise introduction
+4. Consultation CTA
+5. Quick information overview
+6. Service explanation
+7. Eligibility requirements
+8. Benefits or purpose
+9. Document requirements checklist
+10. Application process
+11. Government fee and processing considerations
+12. Service-specific FAQs
+13. Related services
+14. Consultation form
+15. Footer
+
+Create a sticky on-page table of contents on desktop that highlights the currently visible section.
+
+Use animated progress indicators and smooth anchor navigation.
+
+On mobile, replace the desktop table of contents with an accessible compact navigation control.
+
+Long-form information should remain readable, with a comfortable line length.
+
+Use a consistent structural system, but vary photography, hero compositions and editorial treatments for each service.
+
+Do not make every page look identical apart from its title.
+
+## 9. About page
+
+Create a sophisticated company profile page based on verified Expath information.
+
+Include:
+
+- Company introduction
+- Company story
+- Mission and values, where available
+- Approach to client service
+- Team information, where verified
+- Real company photography
+- Verified credentials
+- Contact CTA
+
+Use alternating editorial layouts, large headings and cinematic imagery.
+
+Do not invent founders, employees, credentials or company history.
+
+## 10. Animation and interaction system
+
+Motion is an essential part of the experience.
+
+Use GSAP and ScrollTrigger, or an equivalent well-supported animation system.
+
+Use native smooth scrolling or an optional Lenis implementation where appropriate, without compromising accessibility.
+
+Implement:
+
+- Line-by-line headline reveals
+- Masked text animations
+- Staggered element entrances
+- Scroll-driven image reveals
+- Subtle image parallax
+- Animated typography marquees
+- Magnetic primary CTA buttons
+- Animated directional arrows
+- Smooth mega menu transitions
+- Image crossfades
+- Scroll-progress indicators
+- Animated accordion panels
+- Refined page transitions
+- Header transformation on scroll
+- Underline animations
+- Scroll-driven timeline progression
+
+Optional: a subtle desktop custom cursor that responds to interactive imagery and links.
+
+Do not hide the normal cursor for forms, text inputs or accessibility-critical interactions.
+
+Animation timing guidelines:
+
+- Micro-interactions: 150–250ms
+- Standard transitions: 300–500ms
+- Editorial reveals: 600–1000ms
+- Cinematic transitions: up to 1200ms
+
+Use sophisticated easing curves rather than excessive spring or bounce animations.
+
+Animations must enhance hierarchy and storytelling, not distract from reading.
+
+Avoid animating every single element.
+
+Do not use intrusive loading screens, scroll hijacking or prolonged page transitions.
+
+Aim for smooth 60fps performance on capable devices.
+
+Respect prefers-reduced-motion.
+
+## 11. Photography and graphic direction
+
+Photography must feel authentic, cinematic and premium.
+
+Use a cohesive visual treatment with:
+
+- Natural lighting
+- Neutral or slightly warm color grading
+- Architectural compositions
+- Human-centered storytelling
+- Realistic Philippine environments
+- Thoughtful cropping
+- Consistent image quality
+
+Use original Expath photography wherever available.
+
+Additional licensed or appropriately generated editorial imagery may be used for illustrative purposes.
+
+Do not represent AI-generated people as actual Expath employees or clients.
+
+Avoid cliché imagery such as floating passports, stacks of travel documents, oversized airplanes, artificial handshakes and generic corporate teams.
+
+Use restrained SVG graphics for decorative lines, diagrams, arrows and timelines.
+
+Do not use placeholder image URLs or empty image containers in the finished website.
+
+## 12. Responsive design
+
+Design for desktop, tablet and mobile independently.
+
+Test at viewport widths of:
+
+- 1920px
+- 1440px
+- 1280px
+- 1024px
+- 768px
+- 430px
+- 390px
+- 375px
+
+Mobile requirements:
+
+- Large but readable headlines
+- Comfortable touch targets
+- Full-screen animated navigation
+- Expandable service categories
+- Responsive photography
+- Accessible forms
+- No horizontal overflow
+- Optimized animations
+- Clear consultation actions
+- Simplified scroll-driven experiences
+
+The mobile website must feel intentionally designed, not merely a compressed desktop layout.
+
+## 13. SEO and content requirements
+
+SEO is a major priority.
+
+Every service must have:
+
+- Unique URL
+- Unique page title
+- Unique meta description
+- One primary H1
+- Logical H2 and H3 structure
+- Descriptive image alt text
+- Internal links
+- Canonical URL
+- Relevant Open Graph metadata
+- Structured data where applicable
+
+Target relevant search phrases naturally, including:
+
+- Philippine visa consultancy
+- Immigration services Philippines
+- SRRV retirement visa Philippines
+- 13A marriage visa Philippines
+- 9G working visa Philippines
+- Tourist visa extension Philippines
+- Motion for Reconsideration immigration Philippines
+- Visa downgrade Philippines
+- ECC Philippines
+
+Include Cebu or other location-specific keywords only where they accurately reflect Expath's service coverage.
+
+Implement:
+
+- XML sitemap
+- robots.txt
+- Organization structured data
+- Service structured data
+- Breadcrumb structured data
+- FAQ structured data where appropriate
+- Proper 404 page
+- Social sharing metadata
+
+If replacing an existing production website, identify existing URLs and prepare appropriate 301 redirects to preserve search visibility.
+
+Avoid keyword stuffing, duplicated page content and unsupported marketing claims.
+
+Use server-side rendering or static prerendering so important service content is available to search engines without relying entirely on client-side JavaScript.
+
+## 14. Technical implementation
+
+Build a real multi-page application rather than a single self-contained HTML file.
+
+Preferred architecture:
+
+- Next.js with TypeScript
+- Tailwind CSS
+- GSAP and ScrollTrigger
+- Lucide icons or custom SVG icons
+- Optimized responsive images
+- Reusable component architecture
+- Centralized design tokens
+- Structured service content
+
+If the current development environment uses React and Vite, preserve the compatible stack and use proper routing, page metadata and static prerendering or an equivalent SEO-friendly deployment approach.
+
+Maintain a clean project structure with reusable components for:
+
+- Header
+- Mega menu
+- Mobile navigation
+- Page transitions
+- Hero sections
+- Service listings
+- Service detail layouts
+- Animated timelines
+- FAQ accordions
+- Consultation forms
+- Footer
+- SEO metadata
+
+Ensure every navigation item and button works.
+
+Forms must preserve verified existing integrations.
+
+Do not introduce unnecessary user accounts, authentication, databases or backend features unrelated to the website's needs.
+
+Optimize performance by:
+
+- Lazy-loading below-the-fold imagery
+- Prioritizing hero imagery
+- Using responsive image formats
+- Minimizing JavaScript bundles
+- Avoiding unnecessary animation libraries
+- Cleaning up animation instances
+- Avoiding cumulative layout shift
+- Maintaining keyboard accessibility
+- Supporting reduced-motion preferences
+
+Aim for strong Core Web Vitals and a Lighthouse performance score above 90 where technically practical.
+
+## 15. Design quality assurance
+
+Before completing the implementation, inspect the entire website as an experienced creative director, UI/UX designer and frontend engineer.
+
+Review:
+
+- Typography scale
+- Font pairing
+- Visual hierarchy
+- Whitespace
+- Section proportions
+- Image quality and cropping
+- Alignment and grid consistency
+- Animation smoothness
+- Navigation interactions
+- Mega menu behavior
+- Responsive layouts
+- Form functionality
+- All seven service pages
+- SEO metadata
+- Content accuracy
+- Accessibility
+- Console errors
+- Broken links
+- Page refresh behavior
+- Performance
+
+If any section looks generic, repetitive, template-based or obviously AI-generated, redesign it before completing the work.
+
+Do not sacrifice usability or readability for visual effects.
+
+No lorem ipsum, fabricated reviews, broken buttons, fake submissions, unnecessary placeholders or console errors.
+
+## Final creative instruction
+
+This website should communicate more than visa processing.
+
+It should communicate the confidence, freedom and possibilities that come with starting a new chapter in the Philippines.
+
+Make the visitor feel that Expath is a sophisticated, trustworthy and approachable partner in that journey.
+
+Prioritize exceptional typography, generous whitespace, cinematic storytelling, distinctive editorial layouts and purposeful scroll-driven interactions.
+
+The final experience must feel like a bespoke, internationally competitive website designed specifically for Expath Philippines.

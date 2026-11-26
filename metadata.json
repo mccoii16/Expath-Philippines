@@ -1,0 +1,6 @@
+{
+  "name": "Expath Philippines — Philippine Visa & Immigration Consultancy",
+  "description": "Professional guidance for Philippine visas, SRRV retirement residency, 13A marriage visas, 9G working visas, tourist extensions, and Bureau of Immigration assistance in Cebu and across the Philippines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

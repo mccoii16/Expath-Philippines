@@ -1,0 +1,978 @@
+{
+  "entities": {
+    "CrmUser": {
+      "title": "CRM User",
+      "description": "Authorized Expath Philippines staff or administrator access record keyed by normalized email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "staff"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"]
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "themePreference": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "createdByEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "name",
+        "role",
+        "status",
+        "uid",
+        "timezone",
+        "themePreference",
+        "createdByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Consultation Inquiry",
+      "description": "Public website consultation inquiry submitted by a prospective Expath Philippines client.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "nationality": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "service": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "currentLocation": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "consent": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "responded", "converted_to_lead", "archived", "spam"]
+        },
+        "assignedTo": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "assignedToName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "convertedLeadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "leadSource": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "submissionPage": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "landingPage": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "referringUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "utmSource": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "utmMedium": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "utmCampaign": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "utmContent": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "utmTerm": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "fullName",
+        "email",
+        "phone",
+        "nationality",
+        "service",
+        "currentLocation",
+        "message",
+        "consent",
+        "status",
+        "assignedTo",
+        "assignedToName",
+        "convertedLeadId",
+        "leadSource",
+        "submissionPage",
+        "landingPage",
+        "referringUrl",
+        "utmSource",
+        "utmMedium",
+        "utmCampaign",
+        "utmContent",
+        "utmTerm",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InquiryNote": {
+      "title": "Inquiry Internal Note",
+      "description": "Private staff note attached to an inquiry.",
+      "type": "object",
+      "properties": {
+        "inquiryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["inquiryId", "body", "authorUid", "authorEmail", "authorName", "createdAt"]
+    },
+    "Lead": {
+      "title": "CRM Lead",
+      "description": "Prospective client opportunity tracked across Expath consultancy pipeline stages.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "nationality": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "currentLocation": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "service": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "new_lead",
+            "contacted",
+            "qualified",
+            "consultation_scheduled",
+            "follow_up_required",
+            "converted",
+            "lost"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "normal", "high", "urgent"]
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "assignedTo": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "assignedToName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "originalInquiryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "consultationDate": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "nextFollowUpAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastContactAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "lossReason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "utmSource": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "utmMedium": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "utmCampaign": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "nationality",
+        "currentLocation",
+        "service",
+        "stage",
+        "priority",
+        "source",
+        "assignedTo",
+        "assignedToName",
+        "originalInquiryId",
+        "consultationDate",
+        "nextFollowUpAt",
+        "lastContactAt",
+        "summary",
+        "lossReason",
+        "archived",
+        "utmSource",
+        "utmMedium",
+        "utmCampaign",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeadNote": {
+      "title": "Lead Internal Note",
+      "description": "Private consultancy note attached to a CRM lead.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["leadId", "body", "authorUid", "authorEmail", "authorName", "createdAt"]
+    },
+    "Communication": {
+      "title": "Lead Communication",
+      "description": "Recorded touchpoint with a lead such as call, email, WhatsApp, or consultation.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "email",
+            "phone_call",
+            "whatsapp",
+            "messenger",
+            "consultation",
+            "in_person_meeting",
+            "other"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "communicatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "leadId",
+        "channel",
+        "summary",
+        "outcome",
+        "communicatedAt",
+        "authorUid",
+        "authorEmail",
+        "authorName",
+        "createdAt"
+      ]
+    },
+    "FollowUp": {
+      "title": "Follow-up Task",
+      "description": "Scheduled follow-up reminder assigned to staff for a CRM lead.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "leadName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "service": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "dueAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "assignedTo": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "assignedToName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "cancelled"]
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "leadId",
+        "leadName",
+        "service",
+        "title",
+        "notes",
+        "dueAt",
+        "assignedTo",
+        "assignedToName",
+        "status",
+        "completedAt",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial (Private CMS Master)",
+      "description": "Private CMS record for client testimonials including consent, review status, and internal notes.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "service": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "rating": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "reviewDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "archived"]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "screenshotUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "consentConfirmed": {
+          "type": "boolean"
+        },
+        "internalNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "clientName",
+        "service",
+        "quote",
+        "rating",
+        "source",
+        "reviewDate",
+        "status",
+        "featured",
+        "displayOrder",
+        "photoUrl",
+        "screenshotUrl",
+        "consentConfirmed",
+        "internalNotes",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicTestimonial": {
+      "title": "Public Testimonial",
+      "description": "Public-safe published testimonial record rendered dynamically on the Expath Philippines website.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "service": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "rating": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "reviewDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "clientName",
+        "service",
+        "quote",
+        "rating",
+        "source",
+        "reviewDate",
+        "featured",
+        "displayOrder",
+        "photoUrl",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "Activity Audit Log",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "staff"]
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "entityType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "entityId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "actorName",
+        "actorRole",
+        "action",
+        "entityType",
+        "entityId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "In-App Notification",
+      "description": "Internal CRM notification for real operational events.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["inquiry", "lead_assigned", "lead_converted", "follow_up", "testimonial", "system"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "targetEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "readByEmails": {
+          "type": "array"
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "body",
+        "link",
+        "targetEmail",
+        "readByEmails",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "IntegrationConfig": {
+      "title": "Integration Configuration",
+      "description": "Non-secret integration preparation settings such as Google Sheets schema toggles.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["google_sheets"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_connected", "configured"]
+        },
+        "spreadsheetTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "syncInquiries": {
+          "type": "boolean"
+        },
+        "syncLeads": {
+          "type": "boolean"
+        },
+        "syncFollowUps": {
+          "type": "boolean"
+        },
+        "syncSummary": {
+          "type": "boolean"
+        },
+        "includeSensitiveFields": {
+          "type": "boolean"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "provider",
+        "status",
+        "spreadsheetTitle",
+        "syncInquiries",
+        "syncLeads",
+        "syncFollowUps",
+        "syncSummary",
+        "includeSensitiveFields",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "SyncJob": {
+      "title": "Integration Sync Job",
+      "description": "Audit log of prepared external sync attempts.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_connected", "queued", "completed", "failed"]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "triggeredByEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["provider", "status", "summary", "triggeredByEmail", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "System Settings",
+      "description": "Workspace-wide CRM defaults and retention policies managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "defaultLeadPriority": {
+          "type": "string",
+          "enum": ["low", "normal", "high", "urgent"]
+        },
+        "defaultFollowUpDays": {
+          "type": "number"
+        },
+        "defaultTimezone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "leadSources": {
+          "type": "array"
+        },
+        "inquiryRetentionDays": {
+          "type": "number"
+        },
+        "archiveRetentionDays": {
+          "type": "number"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "defaultLeadPriority",
+        "defaultFollowUpDays",
+        "defaultTimezone",
+        "leadSources",
+        "inquiryRetentionDays",
+        "archiveRetentionDays",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/crmUsers/{userKey}": {
+      "schema": { "$ref": "#/entities/CrmUser" },
+      "description": "Trusted authorized staff and administrator directory keyed by normalized email."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Website consultation inquiries (public validated create-only, private CRM read/update)."
+    },
+    "/inquiryNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/InquiryNote" },
+      "description": "Private staff notes attached to inquiries."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Consultancy CRM leads across pipeline stages."
+    },
+    "/leadNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/LeadNote" },
+      "description": "Private internal notes attached to leads."
+    },
+    "/communications/{commId}": {
+      "schema": { "$ref": "#/entities/Communication" },
+      "description": "Logged communications with leads."
+    },
+    "/followUps/{followUpId}": {
+      "schema": { "$ref": "#/entities/FollowUp" },
+      "description": "Scheduled follow-up tasks linked to leads."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Private CMS master testimonial records including consent and internal notes."
+    },
+    "/publicTestimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/PublicTestimonial" },
+      "description": "Public-safe published testimonials synced from testimonials CMS."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable append-only audit trail of CRM actions."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app CRM notifications for operational events."
+    },
+    "/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/IntegrationConfig" },
+      "description": "External integration preparation configurations (e.g., Google Sheets)."
+    },
+    "/syncJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/SyncJob" },
+      "description": "Prepared external integration sync log."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "CRM system settings and data retention preferences."
+    }
+  }
+}
