@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowDown } from 'lucide-react';
-import { BRAND_IMAGES, COMPANY_INFO } from '../../data/brand';
+import { COMPANY_INFO } from '../../data/brand';
 import { MagneticButton } from '../MagneticButton';
+
+const HERO_VIDEO_SRC = '/assets/video/hero-coast.mp4';
+const HERO_VIDEO_POSTER = '/assets/video/hero-coast-poster.webp';
 
 interface HeroSectionProps {
   onFindVisa: () => void;
@@ -14,9 +17,31 @@ export function HeroSection({
   onBookConsultation,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const videoEl = videoRef.current;
+    if (videoEl) {
+      videoEl.defaultMuted = true;
+      videoEl.muted = true;
+      if (prefersReducedMotion) {
+        videoEl.pause();
+      } else {
+        const tryPlay = () => {
+          void videoEl.play().catch(() => {
+            // Autoplay blocked by browser policy; video first-frame poster remains visible
+          });
+        };
+        tryPlay();
+        videoEl.addEventListener('canplay', tryPlay, { once: true });
+      }
+    }
+
+    if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
       gsap.from('.hero-reveal-line', {
@@ -47,24 +72,34 @@ export function HeroSection({
       aria-label="Expath Philippines introduction"
       className="relative min-h-[100svh] w-full flex flex-col justify-between bg-[#091224] text-white overflow-hidden"
     >
-      {/* Full-bleed cinematic Philippine coastal backdrop */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
-          src={BRAND_IMAGES.heroCoast}
-          alt="Contemporary tropical coastal terrace overlooking calm turquoise Visayan waters in the Philippines at golden hour"
-          loading="eager"
-          decoding="sync"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover hero-ken-burns"
-        />
-        {/* Measured contrast scrim ensuring > 7:1 text legibility */}
+      {/* Full-bleed Philippine coastal aerial video backdrop */}
+      <div className="absolute inset-0 z-0 overflow-hidden bg-[#091224]">
+        <video
+          ref={videoRef}
+          src={HERO_VIDEO_SRC}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster={HERO_VIDEO_POSTER}
+          aria-hidden="true"
+          className="w-full h-full object-cover"
+        >
+          <source src={HERO_VIDEO_SRC} type="video/mp4" />
+        </video>
+        {/* Black faded overlay ensuring crisp hero text legibility over bright daylight coastline */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#091224]/75 via-[#091224]/45 to-[#091224]/88"
+          className="absolute inset-0 bg-black/35"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#091224]/80 via-[#091224]/35 to-transparent"
+          className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-[#091224]/90"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/25"
         />
       </div>
 
@@ -127,9 +162,6 @@ export function HeroSection({
           {/* Existing right-aligned editorial highlight: Signature Offer ($0 SRRV Agency Fees) */}
           <div className="lg:col-span-3 lg:pb-2 hero-fade-up">
             <div className="border-t-2 border-[#F5C400] pt-5 space-y-2 text-xs text-white/80">
-              <p className="uppercase tracking-[0.16em] text-[#F5C400] font-semibold">
-                Our Signature Offer
-              </p>
               <p className="text-2xl sm:text-[1.7rem] font-semibold tracking-[-0.025em] leading-tight text-[#F5C400]">
                 $0 Agency Fees
               </p>
@@ -138,8 +170,7 @@ export function HeroSection({
               </p>
               <p className="leading-relaxed text-white/75">
                 As an accredited marketer of the PRA, we handle your entire SRRV
-                visa process without charging any agency fees — plus full Bureau
-                of Immigration support.
+                visa process without charging any agency fees!
               </p>
             </div>
           </div>
