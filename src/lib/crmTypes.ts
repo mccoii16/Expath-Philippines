@@ -229,8 +229,10 @@ export interface CrmNotification {
 export interface IntegrationConfig {
   id: string;
   provider: 'google_sheets';
-  status: 'not_connected' | 'configured';
+  status: 'not_connected' | 'configured' | 'connected';
+  spreadsheetId: string;
   spreadsheetTitle: string;
+  lastSyncedAt: string;
   syncInquiries: boolean;
   syncLeads: boolean;
   syncFollowUps: boolean;

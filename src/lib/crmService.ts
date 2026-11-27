@@ -1170,7 +1170,10 @@ export function subscribePublicTestimonials(
 export async function saveGoogleSheetsPrepConfig(
   actor: CrmActor,
   input: {
+    spreadsheetId?: string;
     spreadsheetTitle: string;
+    status?: 'not_connected' | 'configured' | 'connected';
+    lastSyncedAt?: string;
     syncInquiries: boolean;
     syncLeads: boolean;
     syncFollowUps: boolean;
@@ -1180,11 +1183,16 @@ export async function saveGoogleSheetsPrepConfig(
 ): Promise<void> {
   const id = 'google_sheets';
   const ref = doc(db, 'integrations', id);
+  const spreadsheetId = clip(input.spreadsheetId ?? '', 160);
+  const status =
+    input.status ?? (spreadsheetId ? 'configured' : 'not_connected');
   try {
     await setDoc(ref, {
       provider: 'google_sheets',
-      status: 'not_connected',
-      spreadsheetTitle: clip(input.spreadsheetTitle, 160),
+      status,
+      spreadsheetId,
+      spreadsheetTitle: clip(input.spreadsheetTitle, 160) || 'Expath Website Inquiries',
+      lastSyncedAt: clip(input.lastSyncedAt ?? '', 64),
       syncInquiries: Boolean(input.syncInquiries),
       syncLeads: Boolean(input.syncLeads),
       syncFollowUps: Boolean(input.syncFollowUps),
@@ -1194,13 +1202,44 @@ export async function saveGoogleSheetsPrepConfig(
       updatedAt: serverTimestamp(),
     });
     await recordActivityLog(actor, {
-      action: 'integration_prep_updated',
+      action: 'integration_updated',
       entityType: 'integration',
       entityId: id,
-      summary: 'Updated Google Sheets integration preparation preferences',
+      summary: spreadsheetId
+        ? `Updated Google Sheets integration (${clip(input.spreadsheetTitle, 80)})`
+        : 'Updated Google Sheets integration preferences',
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `integrations/${id}`);
+  }
+}
+
+export async function recordSyncJob(
+  actor: CrmActor,
+  input: {
+    provider: 'google_sheets';
+    status: 'not_connected' | 'queued' | 'completed' | 'failed';
+    summary: string;
+  }
+): Promise<string> {
+  const id = generateEntityId('sync');
+  try {
+    await setDoc(doc(db, 'syncJobs', id), {
+      provider: clip(input.provider, 64),
+      status: input.status,
+      summary: clip(input.summary, 500),
+      triggeredByEmail: actor.email.toLowerCase(),
+      createdAt: serverTimestamp(),
+    });
+    await recordActivityLog(actor, {
+      action: input.status === 'completed' ? 'sheets_sync_completed' : 'sheets_sync_failed',
+      entityType: 'integration',
+      entityId: input.provider,
+      summary: clip(input.summary, 400),
+    });
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `syncJobs/${id}`);
   }
 }
 

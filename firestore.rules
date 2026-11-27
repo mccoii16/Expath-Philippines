@@ -366,18 +366,20 @@ service cloud.firestore {
 
     function isValidIntegration(data) {
       return data.keys().hasAll([
-          'provider', 'status', 'spreadsheetTitle', 'syncInquiries', 'syncLeads',
-          'syncFollowUps', 'syncSummary', 'includeSensitiveFields',
-          'updatedByEmail', 'updatedAt'
+          'provider', 'status', 'spreadsheetId', 'spreadsheetTitle', 'lastSyncedAt',
+          'syncInquiries', 'syncLeads', 'syncFollowUps', 'syncSummary',
+          'includeSensitiveFields', 'updatedByEmail', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'provider', 'status', 'spreadsheetTitle', 'syncInquiries', 'syncLeads',
-          'syncFollowUps', 'syncSummary', 'includeSensitiveFields',
-          'updatedByEmail', 'updatedAt'
+          'provider', 'status', 'spreadsheetId', 'spreadsheetTitle', 'lastSyncedAt',
+          'syncInquiries', 'syncLeads', 'syncFollowUps', 'syncSummary',
+          'includeSensitiveFields', 'updatedByEmail', 'updatedAt'
         ])
         && data.provider in ['google_sheets']
-        && data.status in ['not_connected', 'configured']
+        && data.status in ['not_connected', 'configured', 'connected']
+        && isBoundedStr(data.spreadsheetId, 160)
         && isBoundedStr(data.spreadsheetTitle, 160)
+        && isBoundedStr(data.lastSyncedAt, 64)
         && data.syncInquiries is bool
         && data.syncLeads is bool
         && data.syncFollowUps is bool
@@ -813,9 +815,9 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && isSuperAdmin()
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'status', 'spreadsheetTitle', 'syncInquiries', 'syncLeads',
-          'syncFollowUps', 'syncSummary', 'includeSensitiveFields',
-          'updatedByEmail', 'updatedAt'
+          'status', 'spreadsheetId', 'spreadsheetTitle', 'lastSyncedAt',
+          'syncInquiries', 'syncLeads', 'syncFollowUps', 'syncSummary',
+          'includeSensitiveFields', 'updatedByEmail', 'updatedAt'
         ]);
 
       allow delete: if false;

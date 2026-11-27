@@ -5,6 +5,7 @@ import {
   CheckSquare,
   Download,
   ExternalLink,
+  FileSpreadsheet,
   Filter,
   Search,
   ShieldAlert,
@@ -166,17 +167,26 @@ export function AdminInquiriesPage() {
           })}
         </div>
 
-        {permissions.canExportBulkData ? (
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={filtered.length === 0}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101828] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium disabled:opacity-50 cursor-pointer self-start lg:self-auto"
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+          <Link
+            to="/admin/integrations"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-medium transition-colors"
           >
-            <Download size={14} />
-            <span>Export Filtered CSV ({filtered.length})</span>
-          </button>
-        ) : null}
+            <FileSpreadsheet size={14} />
+            <span>Sync to Google Sheets</span>
+          </Link>
+          {permissions.canExportBulkData ? (
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={filtered.length === 0}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101828] hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium disabled:opacity-50 cursor-pointer"
+            >
+              <Download size={14} />
+              <span>Export Filtered CSV ({filtered.length})</span>
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {/* Filters Bar */}

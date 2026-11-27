@@ -791,7 +791,7 @@
     },
     "IntegrationConfig": {
       "title": "Integration Configuration",
-      "description": "Non-secret integration preparation settings such as Google Sheets schema toggles.",
+      "description": "Non-secret integration settings for Google Sheets workbook sync (spreadsheet ID, tab toggles, and last sync time).",
       "type": "object",
       "properties": {
         "provider": {
@@ -800,11 +800,19 @@
         },
         "status": {
           "type": "string",
-          "enum": ["not_connected", "configured"]
+          "enum": ["not_connected", "configured", "connected"]
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "maxLength": 160
         },
         "spreadsheetTitle": {
           "type": "string",
           "maxLength": 160
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "maxLength": 64
         },
         "syncInquiries": {
           "type": "boolean"
@@ -833,7 +841,9 @@
       "required": [
         "provider",
         "status",
+        "spreadsheetId",
         "spreadsheetTitle",
+        "lastSyncedAt",
         "syncInquiries",
         "syncLeads",
         "syncFollowUps",
