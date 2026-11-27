@@ -15,7 +15,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { auth, googleProvider } from '../lib/firebase';
+import { auth, FIREBASE_PROJECT_ID, googleProvider } from '../lib/firebase';
 import {
   ensureInitialSuperAdminRecord,
   fetchCrmUserByEmail,
@@ -82,6 +82,13 @@ function mapFirebaseAuthError(err: unknown): string {
   }
   if (code === 'auth/too-many-requests') {
     return 'Too many login attempts. Please wait a few minutes before trying again.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    const host =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'this domain';
+    return `This domain (${host}) is not authorized for sign-in on Firebase project "${FIREBASE_PROJECT_ID}". Add "${host}" in Firebase Console → ${FIREBASE_PROJECT_ID} → Authentication → Settings → Authorized domains.`;
   }
   if (code === 'auth/invalid-email') {
     return 'Please enter a valid email address.';

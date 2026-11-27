@@ -409,8 +409,8 @@ export function AdminOverviewPage() {
               No inquiries or leads recorded in this date range yet.
             </div>
           ) : (
-            <div className="h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-60 w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
                 <AreaChart data={trendData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.2} />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} />
@@ -455,8 +455,8 @@ export function AdminOverviewPage() {
               Convert an inquiry or create a manual lead to populate the pipeline chart.
             </div>
           ) : (
-            <div className="h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-60 w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
                 <BarChart data={funnelData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.2} />
                   <XAxis dataKey="stage" tick={{ fontSize: 11 }} />

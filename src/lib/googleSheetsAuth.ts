@@ -80,6 +80,21 @@ export async function signInGoogleSheets(): Promise<{
     cachedAccessToken = credential.accessToken;
     cachedUserEmail = result.user.email ?? null;
     return { user: result.user, accessToken: cachedAccessToken };
+  } catch (err) {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code: string }).code)
+        : '';
+    if (code === 'auth/unauthorized-domain') {
+      const host =
+        typeof window !== 'undefined' && window.location?.hostname
+          ? window.location.hostname
+          : 'this domain';
+      throw new Error(
+        `This domain (${host}) is not authorized for Google Sheets OAuth on Firebase project "${WORKSPACE_FIREBASE_CONFIG.projectId}". Add "${host}" in Firebase Console → ${WORKSPACE_FIREBASE_CONFIG.projectId} → Authentication → Settings → Authorized domains.`
+      );
+    }
+    throw err;
   } finally {
     isSigningIn = false;
   }
