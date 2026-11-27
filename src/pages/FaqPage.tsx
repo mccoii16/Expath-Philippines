@@ -44,7 +44,7 @@ export function FaqPage() {
           </h1>
           <p className="text-lg leading-relaxed text-[#4A5262] max-w-2xl">
             Practical answers on SRRV retirement residency, 13(a) marriage
-            visas, 9(g) employment permits, 9(a) tourist extensions, overstays,
+            visas, (9G) employment permits, 9(a) tourist extensions, overstays,
             and ECC exit clearance.
           </p>
         </div>

@@ -447,7 +447,7 @@ export const VISA_SERVICES: VisaService[] = [
     path: '/services/9g-working-visa',
     code: '9G',
     shortTitle: '9G Working Visa',
-    title: '9(g) Pre-Arranged Employment Visa',
+    title: '(9G) Pre-Arranged Employment Visa',
     category: 'employment-tourist',
     categoryLabel: 'Employment & Tourist Visas',
     navSubtitle: 'Employer-sponsored commercial work authorization for foreign professionals',
@@ -481,9 +481,9 @@ export const VISA_SERVICES: VisaService[] = [
     ],
     overviewHeading: 'Structured employment authorization for professionals & employers',
     overviewParagraphs: [
-      'Under Section 9(g) of the Philippine Immigration Act, foreign nationals engaged in lawful commercial, technical, or managerial employment for a Philippine-registered enterprise require a Pre-Arranged Employment Visa. A 9(g) visa cannot be self-sponsored; a duly registered Philippine entity must act as the petitioning employer.',
-      'Before the Bureau of Immigration approves a 9(g) commercial visa, the employer must secure an Alien Employment Permit (AEP) from the Department of Labor and Employment (DOLE), including mandatory labor market publication confirming that the specialized role requires foreign expertise.',
-      'Expath works alongside both HR teams and incoming foreign professionals to align TIN registration, DOLE AEP publication, Provisional Work Permits (PWP) when immediate onboarding is needed, and BI 9(g) visa implementation.',
+      'Under Section (9G) of the Philippine Immigration Act, foreign nationals engaged in lawful commercial, technical, or managerial employment for a Philippine-registered enterprise require a Pre-Arranged Employment Visa. A (9G) visa cannot be self-sponsored; a duly registered Philippine entity must act as the petitioning employer.',
+      'Before the Bureau of Immigration approves a (9G) commercial visa, the employer must secure an Alien Employment Permit (AEP) from the Department of Labor and Employment (DOLE), including mandatory labor market publication confirming that the specialized role requires foreign expertise.',
+      'Expath works alongside both HR teams and incoming foreign professionals to align TIN registration, DOLE AEP publication, Provisional Work Permits (PWP) when immediate onboarding is needed, and BI (9G) visa implementation.',
     ],
     eligibilityHeading: 'Employer & employee eligibility',
     eligibilityPoints: [
@@ -491,18 +491,18 @@ export const VISA_SERVICES: VisaService[] = [
       'The foreign national must hold an executed employment contract or corporate appointment letter specifying position, compensation, and tenure.',
       'DOLE labor market test: For an AEP, the employer publishes the job vacancy in a newspaper of general circulation and undergoes DOLE evaluation confirming no able, willing, and qualified local worker is immediately available for the specific role.',
       'The applicant must hold a valid passport and clean BI/derogatory record, and maintain lawful stay in the Philippines during in-country conversion.',
-      'Accompanying legal spouse and unmarried children under 21 years old may be petitioned as 9(g) dependents (derivative visas do not authorize dependents to work locally without separate authorization).',
+      'Accompanying legal spouse and unmarried children under 21 years old may be petitioned as (9G) dependents (derivative visas do not authorize dependents to work locally without separate authorization).',
     ],
-    benefitsHeading: 'Advantages of 9(g) employment status',
+    benefitsHeading: 'Advantages of (9G) employment status',
     benefitsPoints: [
       'Full legal authorization to perform gainful employment for the sponsoring company in the Philippines.',
       'Multi-year visa validity (1, 2, or 3 years, renewable) matching the approved employment contract and AEP period.',
       'Multiple-entry travel privileges throughout the visa validity period upon payment of applicable re-entry/ECC-B fees at departure.',
-      'Eligibility to petition legally married spouse and minor unmarried children as 9(g) dependents so families can relocate together.',
+      'Eligibility to petition legally married spouse and minor unmarried children as (9G) dependents so families can relocate together.',
     ],
     documentsHeading: 'Required employer & employee documentation',
     documentsIntro:
-      '9(g) filings require coordinated corporate records from the Philippine petitioner alongside personal credentials from the foreign employee.',
+      '(9G) filings require coordinated corporate records from the Philippine petitioner alongside personal credentials from the foreign employee.',
     documentGroups: [
       {
         groupTitle: 'Sponsoring Employer Documents',
@@ -543,29 +543,29 @@ export const VISA_SERVICES: VisaService[] = [
         number: '03',
         title: 'Optional Provisional Work Permit (PWP)',
         description:
-          'If the employee needs to commence duties while the 9(g) visa is under BI review, coordinate a Provisional Work Permit (typically valid for 3 months or until 9G issuance).',
+          'If the employee needs to commence duties while the (9G) visa is under BI review, coordinate a Provisional Work Permit (typically valid for 3 months or until 9G issuance).',
       },
       {
         number: '04',
-        title: 'BI 9(g) petition, biometrics & hearing',
+        title: 'BI (9G) petition, biometrics & hearing',
         description:
-          'File the 9(g) commercial visa application with the Bureau of Immigration, complete biometrics capture, and attend the scheduled BI hearing.',
+          'File the (9G) commercial visa application with the Bureau of Immigration, complete biometrics capture, and attend the scheduled BI hearing.',
       },
       {
         number: '05',
-        title: '9(g) stamping, ACR I-Card & renewals',
+        title: '(9G) stamping, ACR I-Card & renewals',
         description:
-          'Implement the approved 9(g) visa in the passport, release the 9(g) ACR I-Card, and track annual reporting, renewals, or future visa downgrading if employment ends.',
+          'Implement the approved (9G) visa in the passport, release the (9G) ACR I-Card, and track annual reporting, renewals, or future visa downgrading if employment ends.',
       },
     ],
     feesHeading: 'Validity, changing employers & fee considerations',
     feesPoints: [
-      'Official costs span separate DOLE AEP publication/permit fees, optional PWP fees, BI 9(g) filing fees, legal research and express lane fees, and the 9(g) ACR I-Card fee (scaled by 1-, 2-, or 3-year validity).',
-      'Changing employers: A 9(g) visa is strictly employer-specific. If employment ends or the employee transfers to a new Philippine company, the existing 9(g) visa must be formally downgraded to 9(a) tourist status and the AEP canceled before a new employer petitions for a fresh AEP and 9(g).',
-      'Combined DOLE AEP and BI 9(g) processing typically takes approximately 2 to 3 months from initial publication, varying by regional office queues.',
+      'Official costs span separate DOLE AEP publication/permit fees, optional PWP fees, BI (9G) filing fees, legal research and express lane fees, and the (9G) ACR I-Card fee (scaled by 1-, 2-, or 3-year validity).',
+      'Changing employers: A (9G) visa is strictly employer-specific. If employment ends or the employee transfers to a new Philippine company, the existing (9G) visa must be formally downgraded to 9(a) tourist status and the AEP canceled before a new employer petitions for a fresh AEP and (9G).',
+      'Combined DOLE AEP and BI (9G) processing typically takes approximately 2 to 3 months from initial publication, varying by regional office queues.',
     ],
     governmentNotice:
-      'Employment authorization is jointly governed by the Department of Labor and Employment (DOLE) and the Bureau of Immigration (BI). Working prior to securing a valid PWP or approved 9(g) visa violates Philippine immigration law.',
+      'Employment authorization is jointly governed by the Department of Labor and Employment (DOLE) and the Bureau of Immigration (BI). Working prior to securing a valid PWP or approved (9G) visa violates Philippine immigration law.',
     faqs: [
       {
         question: 'Can a foreign national start working while the 9G visa is still being processed?',
@@ -575,17 +575,17 @@ export const VISA_SERVICES: VisaService[] = [
       {
         question: 'What happens if I resign or change employers while holding a 9G visa?',
         answer:
-          'Because a 9(g) visa is tied to a specific employer, leaving that company requires canceling the AEP and filing a Visa Downgrade with the Bureau of Immigration to revert to 9(a) status before departing or applying under a new employer.',
+          'Because a (9G) visa is tied to a specific employer, leaving that company requires canceling the AEP and filing a Visa Downgrade with the Bureau of Immigration to revert to 9(a) status before departing or applying under a new employer.',
       },
       {
         question: 'Can my spouse and children join me on my 9G visa?',
         answer:
-          'Yes. Legally married spouses and unmarried children under 21 years old may apply as 9(g) dependents with properly apostilled civil registry records. Dependents may reside and study, but require separate work authorization if they seek employment.',
+          'Yes. Legally married spouses and unmarried children under 21 years old may apply as (9G) dependents with properly apostilled civil registry records. Dependents may reside and study, but require separate work authorization if they seek employment.',
       },
       {
         question: 'How early should a 9G renewal be started?',
         answer:
-          'Employers should initiate AEP renewal and 9(g) extension preparations at least 60 to 90 days prior to expiration to avoid lapses in work authorization.',
+          'Employers should initiate AEP renewal and (9G) extension preparations at least 60 to 90 days prior to expiration to avoid lapses in work authorization.',
       },
     ],
     relatedSlugs: ['visa-downgrade', 'ecc', '9a-tourist-visa-extension'],
@@ -909,17 +909,17 @@ export const VISA_SERVICES: VisaService[] = [
     ],
     overviewHeading: 'Closing one chapter cleanly so the next can begin',
     overviewParagraphs: [
-      'When the legal basis for a Philippine long-term or non-immigrant visa ends — such as resigning from a sponsoring employer on a 9(g) work visa, graduating or withdrawing from a 9(f) student visa, or dissolving a marriage tied to a 13(a) visa — the visa does not simply disappear cleanly on its own.',
+      'When the legal basis for a Philippine long-term or non-immigrant visa ends — such as resigning from a sponsoring employer on a (9G) work visa, graduating or withdrawing from a 9(f) student visa, or dissolving a marriage tied to a 13(a) visa — the visa does not simply disappear cleanly on its own.',
       'A Visa Downgrade formally cancels the existing visa and reverts the foreign national to a 9(a) Temporary Visitor Visa, typically granting a 59-day window from the date of approval (or last valid status) to wind down personal affairs, apply for a new visa category, or depart the Philippines lawfully.',
-      'Skipping a required visa downgrade — or attempting to fly out on an expired or employer-terminated 9(g) visa — can result in blocked boarding at airport immigration, fines, or complications for future re-entry. Expath manages the downgrade, AEP cancellation coordination, and subsequent ECC-A filing in sequence.',
+      'Skipping a required visa downgrade — or attempting to fly out on an expired or employer-terminated (9G) visa — can result in blocked boarding at airport immigration, fines, or complications for future re-entry. Expath manages the downgrade, AEP cancellation coordination, and subsequent ECC-A filing in sequence.',
     ],
     eligibilityHeading: 'When a visa downgrade is required',
     eligibilityPoints: [
-      'Resignation, termination, end of contract, or company closure affecting a 9(g) Pre-Arranged Employment Visa holder (accompanied by cancellation of the DOLE Alien Employment Permit).',
-      'Transferring from one Philippine sponsoring employer to a new employer — the prior 9(g) must be downgraded before the new employer’s 9(g) can be implemented.',
+      'Resignation, termination, end of contract, or company closure affecting a (9G) Pre-Arranged Employment Visa holder (accompanied by cancellation of the DOLE Alien Employment Permit).',
+      'Transferring from one Philippine sponsoring employer to a new employer — the prior (9G) must be downgraded before the new employer’s (9G) can be implemented.',
       'Switching from a work, student (9f), or special visa into another category such as a 13(a) Marriage Visa or SRRV.',
       'Dissolution of marriage (annulment, legal separation, or passing of the Filipino spouse) affecting an active 13(a) visa.',
-      'Expired visas: If a 9(g) or other visa has already expired without timely downgrading, additional overstay assessments or reconsideration steps may be required alongside the downgrade.',
+      'Expired visas: If a (9G) or other visa has already expired without timely downgrading, additional overstay assessments or reconsideration steps may be required alongside the downgrade.',
     ],
     benefitsHeading: 'Why timely downgrading protects your record',
     benefitsPoints: [
@@ -945,7 +945,7 @@ export const VISA_SERVICES: VisaService[] = [
       {
         groupTitle: 'Category-Specific Proof of Status Change',
         items: [
-          'For 9(g) Work Visas: Certificate of Employment / Termination Letter, Resignation Acceptance, or Employer Clearance plus DOLE AEP cancellation filing',
+          'For (9G) Work Visas: Certificate of Employment / Termination Letter, Resignation Acceptance, or Employer Clearance plus DOLE AEP cancellation filing',
           'For 9(f) Student Visas: Official school release, honorable dismissal, or completion letter',
           'For Expired Visas: Motion for Reconsideration / explanation letter and settlement of any assessed overstay arrears',
         ],
@@ -996,7 +996,7 @@ export const VISA_SERVICES: VisaService[] = [
       {
         question: 'Can I leave the Philippines on a cancelled or expired 9G visa without downgrading?',
         answer:
-          'No. Attempting to exit on an expired or terminated 9(g) visa without proper downgrading and an ECC-A can lead to off-loading by airport immigration officers and future re-entry issues.',
+          'No. Attempting to exit on an expired or terminated (9G) visa without proper downgrading and an ECC-A can lead to off-loading by airport immigration officers and future re-entry issues.',
       },
       {
         question: 'How long can I stay after my visa is downgraded to 9A?',
@@ -1161,7 +1161,7 @@ export const VISA_SERVICES: VisaService[] = [
       {
         question: 'Do 13A or 9G holders need an ECC-A for a short holiday abroad?',
         answer:
-          'Holders of valid, active 13(a) or 9(g) visas with valid ACR I-Cards who are leaving temporarily and returning generally require an ECC-B (Re-Entry Permit / Special Return Certificate) rather than an ECC-A.',
+          'Holders of valid, active 13(a) or (9G) visas with valid ACR I-Cards who are leaving temporarily and returning generally require an ECC-B (Re-Entry Permit / Special Return Certificate) rather than an ECC-A.',
       },
     ],
     relatedSlugs: ['visa-downgrade', '9a-tourist-visa-extension', '9g-working-visa'],

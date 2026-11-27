@@ -55,11 +55,11 @@ export const STAY_GOAL_OPTIONS: StayGoalOption[] = [
     primaryServiceSlug: '9g-working-visa',
     secondaryServiceSlugs: ['visa-downgrade'],
     guidanceSummary:
-      'Professionals sponsored by a Philippine corporation typically pursue a 9(g) Pre-Arranged Employment Visa paired with a DOLE Alien Employment Permit (AEP).',
+      'Professionals sponsored by a Philippine corporation typically pursue a (9G) Pre-Arranged Employment Visa paired with a DOLE Alien Employment Permit (AEP).',
     keyConsiderations: [
       'Requires a duly registered Philippine sponsoring employer — cannot be self-sponsored.',
-      'A Provisional Work Permit (PWP) may bridge onboarding while the 9(g) is under BI review.',
-      'If changing Philippine employers, a Visa Downgrade of the prior 9(g) is required first.',
+      'A Provisional Work Permit (PWP) may bridge onboarding while the (9G) is under BI review.',
+      'If changing Philippine employers, a Visa Downgrade of the prior (9G) is required first.',
     ],
     consultationPrefill: '9G Working Visa',
   },
@@ -104,7 +104,7 @@ export const STAY_GOAL_OPTIONS: StayGoalOption[] = [
     keyConsiderations: [
       'ECC-A cannot be processed at the airport; personal appearance at a BI office is mandatory.',
       'Apply well ahead of departure (at least 72 hours minimum, ideally 7–14 days pre-flight).',
-      'If leaving after ending 9(g) employment, complete a Visa Downgrade before filing for ECC-A.',
+      'If leaving after ending (9G) employment, complete a Visa Downgrade before filing for ECC-A.',
     ],
     consultationPrefill: 'ECC Exit Clearance',
   },

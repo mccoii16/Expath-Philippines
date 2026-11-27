@@ -13,7 +13,7 @@ export const HOMEPAGE_FAQS: FAQItem[] = [
     category: 'General',
     question: 'Which Philippine visa should I apply for?',
     answer:
-      'Your ideal visa depends on your purpose and eligibility. Retirees aged 40 and above typically explore the Special Resident Retiree’s Visa (SRRV); foreign nationals legally married to Filipino citizens look at the 13(a) Marriage Visa; professionals hired by Philippine corporations require a 9(g) Working Visa with a DOLE AEP; and visitors extending a short or exploratory stay use 9(a) Tourist Visa Extensions.',
+      'Your ideal visa depends on your purpose and eligibility. Retirees aged 40 and above typically explore the Special Resident Retiree’s Visa (SRRV); foreign nationals legally married to Filipino citizens look at the 13(a) Marriage Visa; professionals hired by Philippine corporations require a (9G) Working Visa with a DOLE AEP; and visitors extending a short or exploratory stay use 9(a) Tourist Visa Extensions.',
     relatedPath: '/services',
     relatedLabel: 'Compare all visa services',
   },
@@ -38,7 +38,7 @@ export const HOMEPAGE_FAQS: FAQItem[] = [
     category: 'Work & Travel',
     question: 'Can I work while holding a Philippine visa?',
     answer:
-      'Work authorization depends strictly on visa classification. A 9(a) tourist visa does not permit local employment. Corporate employees need a 9(g) Working Visa paired with a DOLE Alien Employment Permit (or an approved Provisional Work Permit while pending). Holders of a 13(a) Marriage Visa may generally work without an AEP, while SRRV holders require a DOLE AEP to work locally.',
+      'Work authorization depends strictly on visa classification. A 9(a) tourist visa does not permit local employment. Corporate employees need a (9G) Working Visa paired with a DOLE Alien Employment Permit (or an approved Provisional Work Permit while pending). Holders of a 13(a) Marriage Visa may generally work without an AEP, while SRRV holders require a DOLE AEP to work locally.',
     relatedPath: '/services/9g-working-visa',
     relatedLabel: 'Explore 9G Working Visa',
   },
@@ -47,7 +47,7 @@ export const HOMEPAGE_FAQS: FAQItem[] = [
     category: 'General',
     question: 'How long does a visa application take?',
     answer:
-      'Timelines vary significantly by visa type and agency workload. Routine 9(a) tourist extensions may be completed in days, whereas long-term filings such as SRRV, 13(a) Marriage Visas, and DOLE AEP + 9(g) Working Visas typically take between several weeks and 2 to 4 months from complete document submission.',
+      'Timelines vary significantly by visa type and agency workload. Routine 9(a) tourist extensions may be completed in days, whereas long-term filings such as SRRV, 13(a) Marriage Visas, and DOLE AEP + (9G) Working Visas typically take between several weeks and 2 to 4 months from complete document submission.',
   },
   {
     id: 'visa-expires',
@@ -63,7 +63,7 @@ export const HOMEPAGE_FAQS: FAQItem[] = [
     category: 'Compliance',
     question: 'When is an exit clearance (ECC) required?',
     answer:
-      'A Regular Emigration Clearance Certificate (ECC-A) is required prior to international departure for 9(a) tourists who have stayed continuously for 6 months or more, as well as foreign nationals who have downgraded or expired immigrant/non-immigrant visas. Active 13(a) and 9(g) holders departing temporarily require an ECC-B.',
+      'A Regular Emigration Clearance Certificate (ECC-A) is required prior to international departure for 9(a) tourists who have stayed continuously for 6 months or more, as well as foreign nationals who have downgraded or expired immigrant/non-immigrant visas. Active 13(a) and (9G) holders departing temporarily require an ECC-B.',
     relatedPath: '/services/ecc',
     relatedLabel: 'Explore ECC Exit Clearance',
   },
@@ -110,7 +110,7 @@ export const EXTENDED_FAQS: FAQItem[] = [
     category: 'Compliance',
     question: 'When should I initiate a Visa Downgrade after leaving a job?',
     answer:
-      'Initiate a Visa Downgrade promptly upon finalizing your separation date and employer clearance — before your 9(g) visa expires or before booking an international flight — so your transition to 9(a) status and any subsequent ECC-A proceed smoothly.',
+      'Initiate a Visa Downgrade promptly upon finalizing your separation date and employer clearance — before your (9G) visa expires or before booking an international flight — so your transition to 9(a) status and any subsequent ECC-A proceed smoothly.',
     relatedPath: '/services/visa-downgrade',
     relatedLabel: 'Read Visa Downgrade Guide',
   },
