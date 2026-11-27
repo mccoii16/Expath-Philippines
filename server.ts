@@ -6,6 +6,10 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { validateConsultationInput } from './src/lib/formValidation';
 import { getRouteSeoMetadata, PUBLIC_SITEMAP_PATHS } from './src/lib/seo';
+import {
+  autoSyncInquiryToGoogleSheet,
+  getServerAutoSyncStatus,
+} from './src/lib/googleSheetsServerSync';
 
 dotenv.config();
 
@@ -182,6 +186,24 @@ async function startServer() {
     const receivedAt = new Date().toISOString();
     recentSubmissionHashes.set(fingerprint, { referenceId, ts: now });
 
+    const leadSource =
+      typeof body.leadSource === 'string'
+        ? body.leadSource.trim().slice(0, 100)
+        : 'Direct Website';
+    const submissionPage =
+      typeof body.submissionPage === 'string'
+        ? body.submissionPage.trim().slice(0, 200)
+        : '/contact';
+
+    // Automatic 24/7 server-side Google Sheets append (non-blocking; Firestore remains primary record)
+    const sheetSync = await autoSyncInquiryToGoogleSheet({
+      referenceId,
+      receivedAt,
+      ...result.sanitized,
+      leadSource,
+      submissionPage,
+    });
+
     // Optional server-side notification webhook (non-blocking so webhook failures never break Firestore logging)
     const webhookUrl = process.env.CONSULTATION_WEBHOOK_URL?.trim();
     let forwarded = false;
@@ -194,6 +216,8 @@ async function startServer() {
             referenceId,
             receivedAt,
             source: 'expathph-web',
+            leadSource,
+            submissionPage,
             ...result.sanitized,
           }),
         });
@@ -209,8 +233,18 @@ async function startServer() {
       referenceId,
       receivedAt,
       forwarded,
+      sheetAutoSynced: sheetSync.synced,
       message:
         'Your consultation request has been securely logged with Expath Philippines. Our Cebu team will review your inquiry and follow up promptly.',
+    });
+  });
+
+  app.get('/api/integrations/sheets-status', (_req, res) => {
+    const status = getServerAutoSyncStatus();
+    res.json({
+      ok: true,
+      serverAutoSyncConfigured: status.configured,
+      method: status.method,
     });
   });
 

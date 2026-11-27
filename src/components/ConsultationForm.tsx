@@ -117,6 +117,8 @@ export function ConsultationForm({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             ...validation.sanitized,
+            leadSource: attribution.leadSource,
+            submissionPage: attribution.submissionPage,
             companyWebsite: honeypot,
           }),
         });

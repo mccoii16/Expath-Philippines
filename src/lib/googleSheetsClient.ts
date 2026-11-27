@@ -1456,3 +1456,127 @@ export async function designAndSyncExpathSpreadsheet(
     tabsUpdated: desiredTabs,
   };
 }
+
+/**
+ * Fast, lightweight data-only sync used by Live Auto-Sync in the Admin Portal.
+ * Updates rows across selected tabs while preserving existing Expath styling,
+ * filters, and Dashboard formulas. Automatically delegates to full
+ * designAndSyncExpathSpreadsheet if any requested tab does not yet exist.
+ */
+export async function syncExpathSpreadsheetDataOnly(
+  accessToken: string,
+  spreadsheetId: string,
+  records: {
+    inquiries: InquiryRecord[];
+    leads: LeadRecord[];
+    followUps: FollowUpRecord[];
+  },
+  options: SheetSyncOptions
+): Promise<SheetSyncResult> {
+  const meta = await fetchSpreadsheetMetadata(accessToken, spreadsheetId);
+  const existingTitles = new Set(meta.sheets.map((s) => s.title));
+
+  const desiredTabs: ('Dashboard' | 'Inquiries' | 'Leads' | 'Follow-ups')[] = [];
+  if (options.syncDashboard) desiredTabs.push('Dashboard');
+  if (options.syncInquiries) desiredTabs.push('Inquiries');
+  if (options.syncLeads) desiredTabs.push('Leads');
+  if (options.syncFollowUps) desiredTabs.push('Follow-ups');
+
+  if (desiredTabs.length === 0) {
+    throw new Error('Select at least one spreadsheet tab to sync.');
+  }
+
+  // If any required tab is missing, run the full design & sync once
+  const missingAnyTab = desiredTabs.some((t) => !existingTitles.has(t));
+  if (missingAnyTab) {
+    return designAndSyncExpathSpreadsheet(accessToken, spreadsheetId, records, options);
+  }
+
+  const syncedAtIso = new Date().toISOString();
+  const syncedAtDisplay = formatManilaTimestamp(syncedAtIso);
+
+  const built = buildWorkbookValues({
+    inquiries: records.inquiries,
+    leads: records.leads,
+    followUps: records.followUps,
+    includeSensitiveFields: options.includeSensitiveFields,
+    syncedAtDisplay,
+  });
+
+  const clearRanges: string[] = [];
+  if (options.syncInquiries) clearRanges.push("'Inquiries'!A1:N");
+  if (options.syncLeads) clearRanges.push("'Leads'!A1:O");
+  if (options.syncFollowUps) clearRanges.push("'Follow-ups'!A1:J");
+
+  if (clearRanges.length > 0) {
+    await sheetsApiFetch(
+      `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchClear`,
+      accessToken,
+      {
+        method: 'POST',
+        body: JSON.stringify({ ranges: clearRanges }),
+      }
+    );
+  }
+
+  const rawDataUpdates: { range: string; values: string[][] }[] = [];
+  if (options.syncInquiries) {
+    rawDataUpdates.push({ range: "'Inquiries'!A1", values: built.inquiryRows });
+  }
+  if (options.syncLeads) {
+    rawDataUpdates.push({ range: "'Leads'!A1", values: built.leadRows });
+  }
+  if (options.syncFollowUps) {
+    rawDataUpdates.push({ range: "'Follow-ups'!A1", values: built.followUpRows });
+  }
+
+  if (rawDataUpdates.length > 0) {
+    await sheetsApiFetch(
+      `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchUpdate`,
+      accessToken,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          valueInputOption: 'RAW',
+          data: rawDataUpdates,
+        }),
+      }
+    );
+  }
+
+  // Update Dashboard last-synced subtitle cell without rewriting merged layout
+  if (options.syncDashboard) {
+    await sheetsApiFetch(
+      `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}/values:batchUpdate`,
+      accessToken,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          valueInputOption: 'USER_ENTERED',
+          data: [
+            {
+              range: "'Dashboard'!A2",
+              values: [
+                [`Synced from Expath Management Portal  ·  ${syncedAtDisplay} (Asia/Manila)`],
+              ],
+            },
+          ],
+        }),
+      }
+    );
+  }
+
+  return {
+    spreadsheetId: meta.spreadsheetId,
+    spreadsheetTitle: meta.title,
+    spreadsheetUrl: meta.spreadsheetUrl,
+    syncedAtIso,
+    syncedAtDisplay,
+    counts: {
+      inquiries: records.inquiries.length,
+      leads: records.leads.length,
+      followUps: records.followUps.length,
+    },
+    tabsUpdated: desiredTabs,
+  };
+}

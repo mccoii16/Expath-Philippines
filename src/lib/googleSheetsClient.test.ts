@@ -4,8 +4,14 @@ import {
   buildModernWorkbookDesignRequests,
   buildWorkbookValues,
   extractSpreadsheetId,
+  INQUIRY_HEADERS,
   sanitizeSheetCell,
 } from './googleSheetsClient';
+import {
+  buildServerInquiryRow,
+  getServerAutoSyncStatus,
+  isAllowedAppsScriptUrl,
+} from './googleSheetsServerSync';
 import type { FollowUpRecord, InquiryRecord, LeadRecord } from './crmTypes';
 
 test('extractSpreadsheetId parses full Google Sheets URLs and raw IDs accurately', () => {
@@ -288,4 +294,81 @@ test('buildModernWorkbookDesignRequests passes strict Google Sheets API v4 schem
       }
     }
   }
+});
+
+test('isAllowedAppsScriptUrl enforces strict HTTPS Google Apps Script allowlist (SSRF safeguard)', () => {
+  assert.equal(
+    isAllowedAppsScriptUrl('https://script.google.com/macros/s/AKfycb12345/exec'),
+    true
+  );
+  assert.equal(
+    isAllowedAppsScriptUrl('https://script.googleusercontent.com/macros/echo?user_content_key=abc'),
+    true
+  );
+  assert.equal(isAllowedAppsScriptUrl('http://script.google.com/macros/s/abc/exec'), false);
+  assert.equal(isAllowedAppsScriptUrl('http://127.0.0.1:3000/api/consultations'), false);
+  assert.equal(isAllowedAppsScriptUrl('http://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isAllowedAppsScriptUrl('https://evil.example.com/macros/s/abc/exec'), false);
+  assert.equal(isAllowedAppsScriptUrl('https://script.google.com/home'), false);
+});
+
+test('buildServerInquiryRow matches all 14 INQUIRY_HEADERS columns and sanitizes formula cells', () => {
+  const row = buildServerInquiryRow(
+    {
+      referenceId: 'EXP-2026AB',
+      receivedAt: '2026-11-27T08:00:00.000Z',
+      fullName: 'Jane Doe',
+      email: 'jane@example.com',
+      phone: '+63 917 000 1234',
+      nationality: 'Canada',
+      currentLocation: 'Cebu',
+      service: 'SRRV Retirement Visa',
+      message: '=SUM(A1:A5) interested in SRRV',
+      leadSource: 'Google Organic',
+      submissionPage: '/services/srrv-retirement-visa',
+    },
+    true
+  );
+  assert.equal(row.length, INQUIRY_HEADERS.length);
+  assert.equal(row[0], 'EXP-2026AB');
+  assert.equal(row[3], 'jane@example.com');
+  assert.equal(row[4], "'+63 917 000 1234");
+  assert.equal(row[8], "'=SUM(A1:A5) interested in SRRV");
+  assert.equal(row[9], 'new');
+  assert.equal(row[11], 'Google Organic');
+
+  const redactedRow = buildServerInquiryRow(
+    {
+      referenceId: 'EXP-2026AC',
+      receivedAt: '2026-11-27T08:00:00.000Z',
+      fullName: 'Jane Doe',
+      email: 'jane@example.com',
+      phone: '+63 917 000 1234',
+      nationality: 'Canada',
+      currentLocation: 'Cebu',
+      service: 'SRRV Retirement Visa',
+      message: 'Hello',
+    },
+    false
+  );
+  assert.equal(redactedRow[3], '[Redacted]');
+  assert.equal(redactedRow[4], '[Redacted]');
+});
+
+test('getServerAutoSyncStatus detects service_account, apps_script, and none cleanly', () => {
+  assert.deepEqual(getServerAutoSyncStatus({}), { configured: false, method: 'none' });
+  assert.deepEqual(
+    getServerAutoSyncStatus({
+      GOOGLE_SHEETS_WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycb123/exec',
+    }),
+    { configured: true, method: 'apps_script' }
+  );
+  assert.deepEqual(
+    getServerAutoSyncStatus({
+      GOOGLE_SHEETS_SPREADSHEET_ID: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: 'sync@expath.iam.gserviceaccount.com',
+      GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',
+    }),
+    { configured: true, method: 'service_account' }
+  );
 });

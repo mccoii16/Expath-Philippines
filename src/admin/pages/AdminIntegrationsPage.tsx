@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
+  Copy,
   ExternalLink,
   FileSpreadsheet,
   LayoutGrid,
@@ -12,15 +15,17 @@ import {
   Lock,
   LogOut,
   PlusCircle,
+  Radio,
   RefreshCw,
   Save,
+  Server,
   ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
-import { db } from '../../lib/firebase';
 import { useAdminAuth } from '../AdminAuthContext';
 import { useAdminData } from '../AdminDataContext';
+import { useAdminSheetsSync } from '../AdminSheetsSyncContext';
 import {
   recordSyncJob,
   saveGoogleSheetsPrepConfig,
@@ -30,14 +35,6 @@ import {
 import { DEFAULT_TIMEZONE, toMillis, type IntegrationConfig } from '../../lib/crmTypes';
 import { formatDateTimeInTimezone } from '../../lib/crmAnalytics';
 import {
-  clearSheetsAccessToken,
-  disconnectGoogleSheets,
-  getSheetsAccessToken,
-  getSheetsSignedInEmail,
-  initSheetsAuth,
-  signInGoogleSheets,
-} from '../../lib/googleSheetsAuth';
-import {
   createExpathSpreadsheet,
   designAndSyncExpathSpreadsheet,
   extractSpreadsheetId,
@@ -46,7 +43,23 @@ import {
   type SpreadsheetMetadata,
 } from '../../lib/googleSheetsClient';
 
-type PendingConfirmAction = 'sync' | 'create' | null;
+type PendingConfirmAction = 'sync' | 'create' | 'enable_auto_sync' | null;
+
+const APPS_SCRIPT_SNIPPET = `function doPost(e) {
+  var payload = JSON.parse(e.postData.contents || '{}');
+  var expectedSecret = PropertiesService.getScriptProperties().getProperty('WEBHOOK_SECRET') || '';
+  if (expectedSecret && payload.secret !== expectedSecret) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(payload.tabName || 'Inquiries') || ss.getSheets()[0];
+  if (Array.isArray(payload.row) && payload.row.length > 0) {
+    sheet.appendRow(payload.row);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
 
 function GoogleLogoSvg() {
   return (
@@ -81,7 +94,7 @@ const MODERN_DESIGN_FEATURES = [
   {
     title: 'Executive Dashboard Tab',
     detail:
-      'Live Google Sheets formulas (=COUNTA, =COUNTIF) tracking Total Inquiries, New Backlog, Converted Leads, Active Pipeline, Pending Follow-ups, and Visa Service demand.',
+      'Live Google Sheets formulas (=COUNTA, =COUNTIF) tracking Total Inquiries, New Backlog, Converted Clients, Pending Follow-ups, and Visa Service demand automatically.',
   },
   {
     title: 'Expath Navy & Gold Visual System',
@@ -91,7 +104,7 @@ const MODERN_DESIGN_FEATURES = [
   {
     title: 'Ready-to-Filter Operations Tables',
     detail:
-      'Frozen top headers & ID columns, active Google Sheets Basic Filters on every data tab, wrapped inquiry messages, and tailored column widths.',
+      'Frozen top header rows, active Google Sheets Basic Filters on every data tab, wrapped inquiry messages, and tailored column widths.',
   },
   {
     title: 'Color-Coded Status Pills & Safe Cells',
@@ -103,32 +116,26 @@ const MODERN_DESIGN_FEATURES = [
 export function AdminIntegrationsPage() {
   const { actor, crmUser, permissions } = useAdminAuth();
   const { inquiries, leads, followUps } = useAdminData();
+  const {
+    sheetsToken,
+    sheetsEmail,
+    connectingGoogle,
+    config,
+    setConfigLocal,
+    liveAutoSyncEnabled,
+    autoSyncStatus,
+    autoSyncError,
+    lastAutoSyncResult,
+    connectGoogleSheets,
+    disconnectSheets,
+    handleTokenExpired,
+    enableLiveAutoSync,
+    disableLiveAutoSync,
+  } = useAdminSheetsSync();
+
   const tz = crmUser?.timezone || DEFAULT_TIMEZONE;
 
-  // Google Sheets OAuth (strictly in-memory token managed by googleSheetsAuth)
-  const [sheetsToken, setSheetsToken] = useState<string | null>(() =>
-    getSheetsAccessToken()
-  );
-  const [sheetsEmail, setSheetsEmail] = useState<string | null>(() =>
-    getSheetsSignedInEmail()
-  );
-  const [connectingGoogle, setConnectingGoogle] = useState(false);
-
-  // Persisted Firestore integration config
-  const [sheetInput, setSheetInput] = useState('');
-  const [config, setConfig] = useState({
-    spreadsheetId: '',
-    spreadsheetTitle: 'Expath Website Inquiries',
-    status: 'not_connected' as IntegrationConfig['status'],
-    lastSyncedAt: '',
-    syncInquiries: true,
-    syncLeads: true,
-    syncFollowUps: true,
-    syncSummary: true,
-    includeSensitiveFields: true,
-  });
-
-  // Live metadata / action state
+  const [sheetInput, setSheetInput] = useState(config.spreadsheetId);
   const [verifiedMeta, setVerifiedMeta] = useState<SpreadsheetMetadata | null>(null);
   const [testingConnection, setTestingConnection] = useState(false);
   const [savingPrefs, setSavingPrefs] = useState(false);
@@ -138,47 +145,48 @@ export function AdminIntegrationsPage() {
 
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [lastSyncResult, setLastSyncResult] = useState<SheetSyncResult | null>(null);
+  const [lastManualSyncResult, setLastManualSyncResult] = useState<SheetSyncResult | null>(
+    null
+  );
   const [syncJobs, setSyncJobs] = useState<SyncJobRecord[]>([]);
 
-  // Subscribe to Google Sheets OAuth session (in-memory token only)
-  useEffect(() => {
-    const unsub = initSheetsAuth(
-      (user, token) => {
-        setSheetsToken(token);
-        setSheetsEmail(user.email ?? null);
-      },
-      () => {
-        setSheetsToken(null);
-      }
-    );
-    return unsub;
-  }, []);
+  // 24/7 Server Auto-Sync Status
+  const [serverAutoSync, setServerAutoSync] = useState<{
+    checked: boolean;
+    configured: boolean;
+    method: 'service_account' | 'apps_script' | 'none';
+  }>({ checked: false, configured: false, method: 'none' });
+  const [show247Guide, setShow247Guide] = useState(false);
+  const [copiedScript, setCopiedScript] = useState(false);
 
-  // Load persisted integration preferences from Firestore
+  // Sync local URL input when Firestore config loads
   useEffect(() => {
-    void getDoc(doc(db, 'integrations', 'google_sheets'))
-      .then((snap) => {
-        if (snap.exists()) {
-          const data = snap.data() as Partial<IntegrationConfig>;
-          const savedId = data.spreadsheetId || '';
-          setConfig({
-            spreadsheetId: savedId,
-            spreadsheetTitle: data.spreadsheetTitle || 'Expath Website Inquiries',
-            status: data.status || (savedId ? 'configured' : 'not_connected'),
-            lastSyncedAt: data.lastSyncedAt || '',
-            syncInquiries: data.syncInquiries ?? true,
-            syncLeads: data.syncLeads ?? true,
-            syncFollowUps: data.syncFollowUps ?? true,
-            syncSummary: data.syncSummary ?? true,
-            includeSensitiveFields: data.includeSensitiveFields ?? true,
-          });
-          if (savedId) {
-            setSheetInput(savedId);
-          }
-        }
+    if (config.spreadsheetId && !sheetInput) {
+      setSheetInput(config.spreadsheetId);
+    }
+  }, [config.spreadsheetId, sheetInput]);
+
+  // Fetch read-only server auto-sync configuration status (no secrets returned)
+  useEffect(() => {
+    let active = true;
+    void fetch('/api/integrations/sheets-status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setServerAutoSync({
+          checked: true,
+          configured: Boolean(data.serverAutoSyncConfigured),
+          method: data.method || 'none',
+        });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) {
+          setServerAutoSync({ checked: true, configured: false, method: 'none' });
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Subscribe to recent sync job logs from Firestore
@@ -216,6 +224,7 @@ export function AdminIntegrationsPage() {
     ? `https://docs.google.com/spreadsheets/d/${parsedSpreadsheetId}/edit`
     : null;
 
+  const latestSyncResult = lastManualSyncResult || lastAutoSyncResult;
   const isGoogleConnected = Boolean(sheetsToken);
   const canRunSync =
     permissions.canManageIntegrations &&
@@ -232,40 +241,32 @@ export function AdminIntegrationsPage() {
       message.includes('401') ||
       message.toLowerCase().includes('invalid authentication')
     ) {
-      clearSheetsAccessToken();
-      setSheetsToken(null);
+      handleTokenExpired();
     }
     setErrorMsg(message);
   };
 
   const handleGoogleSignIn = async () => {
-    setConnectingGoogle(true);
     setErrorMsg(null);
     setNotice(null);
     try {
-      const { user, accessToken } = await signInGoogleSheets();
-      setSheetsToken(accessToken);
-      setSheetsEmail(user.email ?? null);
+      const { email } = await connectGoogleSheets();
       setNotice(
-        `Connected Google Sheets as ${user.email || 'your Google account'}. Paste your spreadsheet link below or create a new sheet.`
+        `Connected Google Sheets as ${email || 'your Google account'}. Paste your spreadsheet link below or enable Live Auto-Sync.`
       );
     } catch (err) {
-      const msg =
+      setErrorMsg(
         err instanceof Error
           ? err.message
-          : 'Could not complete Google Sign-In. Please allow popups and try again.';
-      setErrorMsg(msg);
-    } finally {
-      setConnectingGoogle(false);
+          : 'Could not complete Google Sign-In. Please allow popups and try again.'
+      );
     }
   };
 
   const handleGoogleDisconnect = async () => {
     setErrorMsg(null);
     setNotice(null);
-    await disconnectGoogleSheets();
-    setSheetsToken(null);
-    setSheetsEmail(null);
+    await disconnectSheets();
     setVerifiedMeta(null);
     setNotice('Disconnected Google Sheets session from this browser.');
   };
@@ -289,7 +290,7 @@ export function AdminIntegrationsPage() {
     try {
       const meta = await fetchSpreadsheetMetadata(sheetsToken, id);
       setVerifiedMeta(meta);
-      setConfig((prev) => ({
+      setConfigLocal((prev) => ({
         ...prev,
         spreadsheetId: meta.spreadsheetId,
         spreadsheetTitle: meta.title || prev.spreadsheetTitle,
@@ -331,9 +332,7 @@ export function AdminIntegrationsPage() {
     const resolvedId = extractSpreadsheetId(sheetInput) || '';
     if (sheetInput.trim() && !resolvedId) {
       setSavingPrefs(false);
-      setErrorMsg(
-        'That does not look like a valid Google Sheets URL or Spreadsheet ID.'
-      );
+      setErrorMsg('That does not look like a valid Google Sheets URL or Spreadsheet ID.');
       return;
     }
 
@@ -356,7 +355,7 @@ export function AdminIntegrationsPage() {
         includeSensitiveFields: config.includeSensitiveFields,
       });
 
-      setConfig((prev) => ({
+      setConfigLocal((prev) => ({
         ...prev,
         spreadsheetId: resolvedId,
         status: nextStatus,
@@ -381,7 +380,7 @@ export function AdminIntegrationsPage() {
       const meta = await createExpathSpreadsheet(sheetsToken, title);
       setVerifiedMeta(meta);
       setSheetInput(meta.spreadsheetId);
-      setConfig((prev) => ({
+      setConfigLocal((prev) => ({
         ...prev,
         spreadsheetId: meta.spreadsheetId,
         spreadsheetTitle: meta.title,
@@ -437,14 +436,7 @@ export function AdminIntegrationsPage() {
         }
       );
 
-      setLastSyncResult(result);
-      setConfig((prev) => ({
-        ...prev,
-        spreadsheetId: result.spreadsheetId,
-        spreadsheetTitle: result.spreadsheetTitle,
-        status: 'connected',
-        lastSyncedAt: result.syncedAtIso,
-      }));
+      setLastManualSyncResult(result);
       setSheetInput(result.spreadsheetId);
 
       await saveGoogleSheetsPrepConfig(actor, {
@@ -484,20 +476,64 @@ export function AdminIntegrationsPage() {
     }
   };
 
-  const statusBadge = isGoogleConnected
+  const handleConfirmEnableAutoSync = async () => {
+    const resolvedId = extractSpreadsheetId(sheetInput) || config.spreadsheetId;
+    if (actor && permissions.canManageIntegrations && resolvedId && resolvedId !== config.spreadsheetId) {
+      await saveGoogleSheetsPrepConfig(actor, {
+        spreadsheetId: resolvedId,
+        spreadsheetTitle: config.spreadsheetTitle.trim() || 'Expath Website Inquiries',
+        status: config.lastSyncedAt ? 'connected' : 'configured',
+        lastSyncedAt: config.lastSyncedAt,
+        syncInquiries: config.syncInquiries,
+        syncLeads: config.syncLeads,
+        syncFollowUps: config.syncFollowUps,
+        syncSummary: config.syncSummary,
+        includeSensitiveFields: config.includeSensitiveFields,
+      }).catch(() => {});
+    }
+    enableLiveAutoSync();
+    setPendingConfirm(null);
+    setNotice(
+      'Live Auto-Sync is now ON. Every new inquiry will sync to your Google Sheet automatically while the Admin Portal is open.'
+    );
+  };
+
+  const handleCopyScript = async () => {
+    try {
+      await navigator.clipboard.writeText(APPS_SCRIPT_SNIPPET);
+      setCopiedScript(true);
+      window.setTimeout(() => setCopiedScript(false), 2000);
+    } catch {
+      // Clipboard blocked in restricted context
+    }
+  };
+
+  const combinedError = errorMsg || autoSyncError;
+
+  const statusBadge = serverAutoSync.configured
     ? {
-        label: config.lastSyncedAt ? 'Connected & Synced' : 'Google Connected',
+        label: '24/7 Auto-Sync Active',
         cls: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800',
       }
-    : parsedSpreadsheetId
+    : liveAutoSyncEnabled
       ? {
-          label: 'Sheet Linked · Sign in to Sync',
-          cls: 'border-blue-300 bg-blue-50 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800',
+          label: 'Live Auto-Sync Active',
+          cls: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800',
         }
-      : {
-          label: 'Not Connected',
-          cls: 'border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
-        };
+      : isGoogleConnected
+        ? {
+            label: config.lastSyncedAt ? 'Connected & Synced' : 'Google Connected',
+            cls: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800',
+          }
+        : parsedSpreadsheetId
+          ? {
+              label: 'Sheet Linked · Sign in to Sync',
+              cls: 'border-blue-300 bg-blue-50 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800',
+            }
+          : {
+              label: 'Not Connected',
+              cls: 'border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
+            };
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -511,7 +547,7 @@ export function AdminIntegrationsPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-base font-semibold text-[#101C34] dark:text-white">
-                  Google Sheets Live Sync &amp; Modern Designer
+                  Google Sheets Auto-Sync &amp; Modern Designer
                 </h2>
                 <span
                   className={`px-2 py-0.5 text-[11px] font-semibold rounded border ${statusBadge.cls}`}
@@ -520,9 +556,8 @@ export function AdminIntegrationsPage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Send all website consultation inquiries, leads, and follow-ups directly to your
-                Google Sheet—automatically formatted with the Expath Navy &amp; Gold dashboard
-                layout.
+                Automatically mirror new website consultation inquiries into your Google Sheet
+                and apply the Expath Navy &amp; Gold dashboard design.
               </p>
             </div>
           </div>
@@ -560,22 +595,23 @@ export function AdminIntegrationsPage() {
         </div>
 
         <div className="p-6 space-y-6">
-          {/* Status / Error / Last Sync Feedback */}
-          {errorMsg ? (
+          {combinedError ? (
             <div
               role="alert"
               className="p-3.5 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/40 dark:border-red-900 text-red-800 dark:text-red-200 text-xs flex items-start gap-2.5"
             >
               <AlertCircle size={15} className="shrink-0 mt-0.5" />
-              <div className="flex-1 leading-relaxed">{errorMsg}</div>
-              <button
-                type="button"
-                onClick={() => setErrorMsg(null)}
-                aria-label="Dismiss error"
-                className="opacity-70 hover:opacity-100 cursor-pointer"
-              >
-                <X size={14} />
-              </button>
+              <div className="flex-1 leading-relaxed">{combinedError}</div>
+              {errorMsg ? (
+                <button
+                  type="button"
+                  onClick={() => setErrorMsg(null)}
+                  aria-label="Dismiss error"
+                  className="opacity-70 hover:opacity-100 cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
             </div>
           ) : null}
 
@@ -588,9 +624,9 @@ export function AdminIntegrationsPage() {
                 <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{notice}</span>
               </div>
-              {lastSyncResult?.spreadsheetUrl ? (
+              {latestSyncResult?.spreadsheetUrl ? (
                 <a
-                  href={lastSyncResult.spreadsheetUrl}
+                  href={latestSyncResult.spreadsheetUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 shrink-0"
@@ -599,6 +635,193 @@ export function AdminIntegrationsPage() {
                   <ExternalLink size={12} />
                 </a>
               ) : null}
+            </div>
+          ) : null}
+
+          {/* Automatic Sync Controls (Both Live Portal Auto-Sync & 24/7 Server Auto-Sync) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Live Portal Auto-Sync */}
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Radio
+                      size={15}
+                      className={
+                        liveAutoSyncEnabled
+                          ? 'text-emerald-600 dark:text-emerald-400 animate-pulse'
+                          : 'text-slate-400'
+                      }
+                    />
+                    <h3 className="text-xs font-semibold text-[#101C34] dark:text-white">
+                      Live Auto-Sync (While Portal is Open)
+                    </h3>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide ${
+                      liveAutoSyncEnabled
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                        : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    }`}
+                  >
+                    {autoSyncStatus === 'syncing'
+                      ? 'Syncing...'
+                      : liveAutoSyncEnabled
+                        ? 'Active'
+                        : 'Off'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Instantly updates your Google Sheet whenever a new inquiry, lead, or follow-up
+                  arrives while you have the Admin Portal open (works immediately with your
+                  Google Sign-In—zero extra setup).
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {!isGoogleConnected
+                    ? 'Sign in with Google below first'
+                    : !parsedSpreadsheetId
+                      ? 'Link your spreadsheet below first'
+                      : liveAutoSyncEnabled
+                        ? 'Watching Firestore in real time'
+                        : 'Ready to enable'}
+                </span>
+                {liveAutoSyncEnabled ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      disableLiveAutoSync();
+                      setNotice('Live Auto-Sync paused.');
+                    }}
+                    className="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+                  >
+                    Pause Auto-Sync
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!canRunSync}
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setPendingConfirm('enable_auto_sync');
+                    }}
+                    className="h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    Enable Live Auto-Sync
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 24/7 Server Auto-Sync */}
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Server
+                      size={15}
+                      className={
+                        serverAutoSync.configured
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-[#101C34] dark:text-[#F5C400]'
+                      }
+                    />
+                    <h3 className="text-xs font-semibold text-[#101C34] dark:text-white">
+                      24/7 Server Auto-Sync (Even When Closed)
+                    </h3>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide ${
+                      serverAutoSync.configured
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                    }`}
+                  >
+                    {!serverAutoSync.checked
+                      ? 'Checking...'
+                      : serverAutoSync.configured
+                        ? serverAutoSync.method === 'service_account'
+                          ? 'Active (Service Account)'
+                          : 'Active (Apps Script)'
+                        : 'Setup Required'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Automatically appends every public consultation form submission straight to
+                  the <strong>Inquiries</strong> tab 24/7—even when your browser is closed—and
+                  updates Dashboard KPIs live.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {serverAutoSync.configured
+                    ? 'Server credentials verified on backend'
+                    : 'Add 1 webhook URL or Service Account in Vercel'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShow247Guide((v) => !v)}
+                  className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-[#101C34] dark:text-slate-200 cursor-pointer"
+                >
+                  <span>{show247Guide ? 'Hide Setup Guide' : '24/7 Setup Guide'}</span>
+                  {show247Guide ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Collapsible 24/7 Unattended Setup Guide */}
+          {show247Guide ? (
+            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 space-y-4 text-xs text-slate-600 dark:text-slate-300">
+              <div className="space-y-1">
+                <h4 className="font-semibold text-[#101C34] dark:text-white">
+                  Option A (Fastest · 2 Minutes): Google Apps Script Web App
+                </h4>
+                <p className="leading-relaxed">
+                  1. Open your <strong>Expath Website Inquiries</strong> spreadsheet → click{' '}
+                  <strong>Extensions → Apps Script</strong>, replace the code with the snippet
+                  below, and click <strong>Deploy → New deployment → Web app</strong> (Execute
+                  as: <em>Me</em>, Who has access: <em>Anyone</em>).
+                </p>
+                <p className="leading-relaxed">
+                  2. Copy the Web App URL (starts with{' '}
+                  <code className="font-mono">https://script.google.com/macros/s/…/exec</code>)
+                  and add it as{' '}
+                  <code className="font-mono font-semibold">GOOGLE_SHEETS_WEBHOOK_URL</code> in
+                  your Vercel project Environment Variables (and redeploy).
+                </p>
+              </div>
+
+              <div className="relative">
+                <pre className="p-3.5 rounded-lg bg-[#0D1628] text-slate-200 text-[11px] font-mono overflow-x-auto leading-relaxed">
+                  {APPS_SCRIPT_SNIPPET}
+                </pre>
+                <button
+                  type="button"
+                  onClick={handleCopyScript}
+                  className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium cursor-pointer"
+                >
+                  {copiedScript ? <Check size={12} /> : <Copy size={12} />}
+                  <span>{copiedScript ? 'Copied' : 'Copy Script'}</span>
+                </button>
+              </div>
+
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
+                <h4 className="font-semibold text-[#101C34] dark:text-white">
+                  Option B (Enterprise): Google Cloud Service Account
+                </h4>
+                <p className="leading-relaxed">
+                  Share your spreadsheet as <strong>Editor</strong> with a Google Cloud Service
+                  Account email, then set{' '}
+                  <code className="font-mono">GOOGLE_SHEETS_SPREADSHEET_ID</code>,{' '}
+                  <code className="font-mono">GOOGLE_SERVICE_ACCOUNT_EMAIL</code>, and{' '}
+                  <code className="font-mono">GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY</code> in your
+                  server / Vercel Environment Variables.
+                </p>
+              </div>
             </div>
           ) : null}
 
@@ -733,7 +956,7 @@ export function AdminIntegrationsPage() {
                     disabled={!permissions.canManageIntegrations}
                     value={config.spreadsheetTitle}
                     onChange={(e) =>
-                      setConfig((c) => ({ ...c, spreadsheetTitle: e.target.value }))
+                      setConfigLocal((c) => ({ ...c, spreadsheetTitle: e.target.value }))
                     }
                     className="w-full h-9 px-3 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:border-[#101C34] focus:outline-none disabled:opacity-60"
                   />
@@ -835,7 +1058,7 @@ export function AdminIntegrationsPage() {
                         disabled={!permissions.canManageIntegrations}
                         checked={config[field]}
                         onChange={(e) =>
-                          setConfig((c) => ({ ...c, [field]: e.target.checked }))
+                          setConfigLocal((c) => ({ ...c, [field]: e.target.checked }))
                         }
                       />
                       <span className="font-medium text-[#101C34] dark:text-slate-100">
@@ -855,7 +1078,7 @@ export function AdminIntegrationsPage() {
                   disabled={!permissions.canManageIntegrations}
                   checked={config.includeSensitiveFields}
                   onChange={(e) =>
-                    setConfig((c) => ({
+                    setConfigLocal((c) => ({
                       ...c,
                       includeSensitiveFields: e.target.checked,
                     }))
@@ -878,8 +1101,8 @@ export function AdminIntegrationsPage() {
               {permissions.canManageIntegrations ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    All website submissions save to Firestore automatically. Run Design &amp;
-                    Sync anytime to refresh and format your Google Sheet.
+                    All website submissions save to Firestore automatically. Use Auto-Sync above
+                    or run Design &amp; Sync anytime.
                   </p>
                   <button
                     type="submit"
@@ -1009,7 +1232,9 @@ export function AdminIntegrationsPage() {
               >
                 {pendingConfirm === 'create'
                   ? 'Confirm New Google Spreadsheet Creation'
-                  : 'Confirm Google Sheets Design & Sync'}
+                  : pendingConfirm === 'enable_auto_sync'
+                    ? 'Confirm Live Auto-Sync to Google Sheets'
+                    : 'Confirm Google Sheets Design & Sync'}
               </h3>
               <button
                 type="button"
@@ -1066,6 +1291,51 @@ export function AdminIntegrationsPage() {
                       <PlusCircle size={13} />
                     )}
                     <span>Confirm &amp; Create Sheet</span>
+                  </button>
+                </div>
+              </div>
+            ) : pendingConfirm === 'enable_auto_sync' ? (
+              <div className="p-6 space-y-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p>
+                  While Live Auto-Sync is enabled and this Admin Portal tab remains open, any
+                  new website inquiry or CRM update in Firestore will automatically update your
+                  Google Sheet within seconds.
+                </p>
+                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <div>
+                    <span className="text-slate-500">Target Spreadsheet:</span>{' '}
+                    <strong className="text-[#101C34] dark:text-white">
+                      {verifiedMeta?.title || config.spreadsheetTitle}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Auto-synced tabs:</span>{' '}
+                    <strong className="text-[#101C34] dark:text-white">
+                      {selectedTabNames.join(', ')}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Client Email &amp; Phone:</span>{' '}
+                    <strong className="text-[#101C34] dark:text-white">
+                      {config.includeSensitiveFields ? 'Included' : 'Redacted ([Redacted])'}
+                    </strong>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setPendingConfirm(null)}
+                    className="h-9 px-4 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmEnableAutoSync}
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Radio size={13} />
+                    <span>Confirm &amp; Enable Auto-Sync</span>
                   </button>
                 </div>
               </div>

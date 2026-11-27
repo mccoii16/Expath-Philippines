@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AdminAuthProvider, useAdminAuth } from './AdminAuthContext';
 import { AdminDataProvider } from './AdminDataContext';
+import { AdminSheetsSyncProvider } from './AdminSheetsSyncContext';
 import { AdminErrorBoundary } from './AdminErrorBoundary';
 import { AdminLayout } from './AdminLayout';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -42,22 +43,24 @@ function ProtectedAdminWorkspace() {
 
   return (
     <AdminDataProvider>
-      <AdminLayout>
-        <Routes>
-          <Route index element={<AdminOverviewPage />} />
-          <Route path="inquiries" element={<AdminInquiriesPage />} />
-          <Route path="inquiries/:id" element={<AdminInquiryDetailPage />} />
-          <Route path="leads" element={<AdminLeadsPage />} />
-          <Route path="leads/:id" element={<AdminLeadDetailPage />} />
-          <Route path="follow-ups" element={<AdminFollowUpsPage />} />
-          <Route path="testimonials" element={<AdminTestimonialsPage />} />
-          <Route path="integrations" element={<AdminIntegrationsPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
-          <Route path="settings/users" element={<AdminUsersPage />} />
-          <Route path="activity" element={<AdminActivityPage />} />
-          <Route path="*" element={<Navigate to="/admin" replace />} />
-        </Routes>
-      </AdminLayout>
+      <AdminSheetsSyncProvider>
+        <AdminLayout>
+          <Routes>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="inquiries" element={<AdminInquiriesPage />} />
+            <Route path="inquiries/:id" element={<AdminInquiryDetailPage />} />
+            <Route path="leads" element={<AdminLeadsPage />} />
+            <Route path="leads/:id" element={<AdminLeadDetailPage />} />
+            <Route path="follow-ups" element={<AdminFollowUpsPage />} />
+            <Route path="testimonials" element={<AdminTestimonialsPage />} />
+            <Route path="integrations" element={<AdminIntegrationsPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+            <Route path="settings/users" element={<AdminUsersPage />} />
+            <Route path="activity" element={<AdminActivityPage />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </AdminLayout>
+      </AdminSheetsSyncProvider>
     </AdminDataProvider>
   );
 }
