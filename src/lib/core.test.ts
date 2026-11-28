@@ -181,3 +181,43 @@ test('all 7 visa services map cleanly to organized WebP service photography with
   assert.equal(SERVICE_IMAGES['9a-tourist-visa-extension'].isUploadedEditorial, false);
   assert.equal(SERVICE_IMAGES.ecc.isUploadedEditorial, false);
 });
+
+test('all 7 service pages share unified cinematic hero, valid non-self related links, and SRRV-only agency fee offer', () => {
+  const allSlugs = new Set(VISA_SERVICES.map((s) => s.slug));
+  assert.equal(allSlugs.size, 7);
+
+  for (const service of VISA_SERVICES) {
+    assert.equal(
+      service.heroVariant,
+      'cinematic-bottom',
+      `Expected unified dark cinematic hero on ${service.slug}`
+    );
+    assert.equal(
+      service.quickFacts.length,
+      4,
+      `Expected 4 integrated overview quickFacts on ${service.slug}`
+    );
+    assert.ok(service.documentGroups.length >= 1, `Missing document groups on ${service.slug}`);
+    assert.ok(service.processSteps.length >= 4, `Missing process steps on ${service.slug}`);
+    assert.ok(service.faqs.length >= 4, `Missing FAQs on ${service.slug}`);
+    assert.equal(service.relatedSlugs.length, 3, `Expected 3 related services on ${service.slug}`);
+    assert.ok(
+      !service.relatedSlugs.includes(service.slug),
+      `Service ${service.slug} must not link to itself`
+    );
+    for (const rel of service.relatedSlugs) {
+      assert.ok(allSlugs.has(rel), `Unknown related slug ${rel} on ${service.slug}`);
+    }
+
+    if (service.slug !== 'srrv-retirement-visa') {
+      const hasZeroFeeFact = service.quickFacts.some((f) =>
+        /\$0\s*agency/i.test(f.value)
+      );
+      assert.equal(
+        hasZeroFeeFact,
+        false,
+        `SRRV $0 Agency Fee must not leak onto ${service.slug}`
+      );
+    }
+  }
+});

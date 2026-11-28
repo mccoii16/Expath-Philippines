@@ -38,23 +38,27 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
     const base: TocSection[] = [
       { id: 'overview', label: 'Overview' },
       ...(service.subOptions && service.subOptions.length > 0
-        ? [{ id: 'options', label: 'Categories & Tracks' }]
+        ? [{ id: 'options', label: service.optionsTocLabel ?? 'Categories & Tracks' }]
         : []),
-      { id: 'eligibility', label: 'Eligibility' },
-      { id: 'benefits', label: 'Benefits & Purpose' },
-      { id: 'documents', label: 'Document Checklist' },
-      { id: 'process', label: 'Application Process' },
-      { id: 'fees', label: 'Fees & Processing' },
+      { id: 'eligibility', label: service.eligibilityTocLabel ?? 'Eligibility' },
+      ...(service.benefitsPoints && service.benefitsPoints.length > 0
+        ? [{ id: 'benefits', label: service.benefitsTocLabel ?? 'Benefits & Purpose' }]
+        : []),
+      { id: 'documents', label: service.documentsTocLabel ?? 'Document Checklist' },
+      { id: 'process', label: service.processTocLabel ?? 'Application Process' },
+      { id: 'fees', label: service.feesTocLabel ?? 'Fees & Processing' },
       { id: 'faqs', label: 'FAQs' },
       { id: 'consult', label: 'Consultation' },
     ];
     return base;
-  }, [service.subOptions]);
+  }, [service]);
 
   const [activeId, setActiveId] = useState<string>(tocSections[0]?.id ?? 'overview');
   const [readProgress, setReadProgress] = useState(0);
 
   const related = getRelatedServices(service.relatedSlugs);
+  const isSrrv = service.slug === 'srrv-retirement-visa';
+  const ctaCode = service.code === 'DOWNGRADE' ? 'Downgrade' : service.code;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -113,222 +117,85 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
         />
       </div>
 
-      {/* HERO VARIATION 1: Cinematic Full-Bleed Bottom */}
-      {service.heroVariant === 'cinematic-bottom' ? (
-        <header className="relative min-h-[82svh] flex flex-col justify-between bg-[#091224] text-white overflow-hidden">
-          <div className="absolute inset-0">
-            <img
-              src={service.heroImage}
-              alt={service.heroImageAlt}
-              width={service.heroImageWidth}
-              height={service.heroImageHeight}
-              loading="eager"
-              decoding="sync"
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              style={{ objectPosition: service.heroObjectPosition }}
-              className="w-full h-full object-cover"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-[#091224]/75 via-[#091224]/52 to-[#091224]/92"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#091224]/78 via-[#091224]/35 to-transparent"
-            />
-          </div>
-
-          <div className="relative z-10 pt-28 sm:pt-32 editorial-container">
-            <Breadcrumb light current={service.shortTitle} />
-          </div>
-
-          <div className="relative z-10 editorial-container py-14 sm:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-              <div className="lg:col-span-9 space-y-6">
-                <p className="type-label text-[#F5C400]">
-                  {service.heroLocation}
-                </p>
-                <h1 className="type-section sm:text-[clamp(2.8rem,5.4vw,5.2rem)] font-normal leading-[1.02] text-white">
-                  {service.title}
-                </h1>
-                <p className="text-lg sm:text-[1.2rem] font-light leading-relaxed text-white/85 max-w-2xl">
-                  {service.summary}
-                </p>
-                <div className="pt-3 flex flex-wrap gap-4">
-                  <MagneticButton
-                    onClick={() => jumpTo('consult')}
-                    variant="yellow"
-                  >
-                    Book {service.code} Consultation
-                  </MagneticButton>
-                  <MagneticButton
-                    onClick={() => jumpTo('documents')}
-                    variant="outline-light"
-                  >
-                    Document Checklist
-                  </MagneticButton>
-                </div>
-              </div>
-
-              {service.slug === 'srrv-retirement-visa' ? (
-                <div className="lg:col-span-3 lg:pb-1">
-                  <div className="border-t-2 border-[#F5C400] pt-5 space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F5C400]">
-                      Our Signature Offer
-                    </p>
-                    <p className="text-3xl sm:text-[2.15rem] font-semibold tracking-[-0.025em] leading-none text-[#F5C400]">
-                      $0 Agency Fees
-                    </p>
-                    <p className="text-sm font-medium text-white pt-0.5">
-                      Free SRRV Application Assistance
-                    </p>
-                    <p className="text-xs leading-relaxed text-white/80">
-                      As an accredited marketer of the PRA, we handle your
-                      entire SRRV visa process without charging any agency fees.
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </header>
-      ) : null}
-
-      {/* HERO VARIATION 2: Editorial Split (Warm Off-White Canvas) */}
-      {service.heroVariant === 'editorial-split' ? (
-        <header className="bg-[#F6F5F0] pt-28 sm:pt-36 pb-16 sm:pb-24 border-b border-[#101C34]/12">
-          <div className="editorial-container space-y-10">
-            <Breadcrumb light={false} current={service.shortTitle} />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
-                <div className="space-y-5">
-                  <p className="type-label text-[#4A5262]">
-                    {service.heroLocation}
-                  </p>
-                  <h1 className="type-section sm:text-[clamp(2.6rem,4.7vw,4.7rem)] font-normal leading-[1.03] text-[#101C34]">
-                    {service.title}
-                  </h1>
-                  <p className="text-lg sm:text-[1.15rem] leading-relaxed text-[#4A5262] max-w-xl">
-                    {service.summary}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-4 pt-2">
-                  <MagneticButton
-                    onClick={() => jumpTo('consult')}
-                    variant="navy"
-                  >
-                    Request {service.code} Assessment
-                  </MagneticButton>
-                  <MagneticButton
-                    onClick={() => jumpTo('process')}
-                    variant="outline-dark"
-                  >
-                    View Process Steps
-                  </MagneticButton>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <EditorialImage
-                  src={service.heroImage}
-                  alt={service.heroImageAlt}
-                  width={service.heroImageWidth}
-                  height={service.heroImageHeight}
-                  objectPosition={service.heroObjectPosition}
-                  priority
-                  className="h-full min-h-[320px] lg:min-h-[460px]"
-                  imgClassName="lg:h-full"
-                />
-              </div>
-            </div>
-          </div>
-        </header>
-      ) : null}
-
-      {/* HERO VARIATION 3: Architectural Deep Navy Split */}
-      {service.heroVariant === 'architectural-dark' ? (
-        <header className="bg-[#101C34] text-white pt-28 sm:pt-36 pb-16 sm:pb-24">
-          <div className="editorial-container space-y-10">
-            <Breadcrumb light current={service.shortTitle} />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <p className="type-label text-[#F5C400]">
-                  {service.heroLocation}
-                </p>
-                <h1 className="type-section sm:text-[clamp(2.6rem,4.6vw,4.6rem)] font-normal leading-[1.04] text-white">
-                  {service.title}
-                </h1>
-                <p className="text-lg sm:text-[1.12rem] font-light leading-relaxed text-white/80 max-w-xl">
-                  {service.summary}
-                </p>
-                <div className="flex flex-wrap gap-4 pt-2">
-                  <MagneticButton
-                    onClick={() => jumpTo('consult')}
-                    variant="yellow"
-                  >
-                    Schedule Case Assessment
-                  </MagneticButton>
-                  <MagneticButton
-                    onClick={() => jumpTo('eligibility')}
-                    variant="outline-light"
-                  >
-                    Review Eligibility
-                  </MagneticButton>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <EditorialImage
-                  src={service.heroImage}
-                  alt={service.heroImageAlt}
-                  width={service.heroImageWidth}
-                  height={service.heroImageHeight}
-                  objectPosition={service.heroObjectPosition}
-                  priority
-                  aspectClassName="aspect-[16/10]"
-                />
-              </div>
-            </div>
-          </div>
-        </header>
-      ) : null}
-
-      {/* Quick Information Overview Strip (Full-Width 4-Col Row Below Hero) */}
-      <section
-        aria-label="Quick overview"
-        className="bg-white border-b border-[#101C34]/12"
-      >
-        <div className="editorial-container">
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#101C34]/12">
-            {service.quickFacts.map((fact) => {
-              const isZeroFeeHighlight = fact.label === 'Expath Agency Fee';
-              return (
-                <div
-                  key={fact.label}
-                  className="py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0"
-                >
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#4A5262]">
-                    {fact.label}
-                  </dt>
-                  <dd
-                    className={`mt-2 text-[0.98rem] leading-snug tabular-nums ${
-                      isZeroFeeHighlight
-                        ? 'font-semibold text-[#101C34] underline decoration-[#F5C400] decoration-2 underline-offset-4'
-                        : 'font-medium text-[#101C34]'
-                    }`}
-                  >
-                    {fact.value}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
+      {/* Unified Cinematic Full-Bleed Dark Service Hero (Master SRRV System) */}
+      <header className="relative min-h-[82svh] flex flex-col justify-between bg-[#091224] text-white overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={service.heroImage}
+            alt={service.heroImageAlt}
+            width={service.heroImageWidth}
+            height={service.heroImageHeight}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            style={{ objectPosition: service.heroObjectPosition }}
+            className="w-full h-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#091224]/75 via-[#091224]/52 to-[#091224]/92"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#091224]/78 via-[#091224]/35 to-transparent"
+          />
         </div>
-      </section>
+
+        <div className="relative z-10 pt-28 sm:pt-32 editorial-container">
+          <Breadcrumb light current={service.shortTitle} />
+        </div>
+
+        <div className="relative z-10 editorial-container py-14 sm:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-9 space-y-6">
+              <p className="type-label text-[#F5C400]">
+                {service.heroLocation}
+              </p>
+              <h1 className="type-section sm:text-[clamp(2.8rem,5.4vw,5.2rem)] font-normal leading-[1.02] text-white">
+                {service.title}
+              </h1>
+              <p className="text-lg sm:text-[1.2rem] font-light leading-relaxed text-white/85 max-w-2xl">
+                {service.summary}
+              </p>
+              <div className="pt-3 flex flex-wrap gap-4">
+                <MagneticButton
+                  onClick={() => jumpTo('consult')}
+                  variant="yellow"
+                >
+                  Book {ctaCode} Consultation
+                </MagneticButton>
+                <MagneticButton
+                  onClick={() => jumpTo('documents')}
+                  variant="outline-light"
+                >
+                  Document Checklist
+                </MagneticButton>
+              </div>
+            </div>
+
+            {isSrrv ? (
+              <div className="lg:col-span-3 lg:pb-1">
+                <div className="border-t-2 border-[#F5C400] pt-5 space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F5C400]">
+                    Our Signature Offer
+                  </p>
+                  <p className="text-3xl sm:text-[2.15rem] font-semibold tracking-[-0.025em] leading-none text-[#F5C400]">
+                    $0 Agency Fees
+                  </p>
+                  <p className="text-sm font-medium text-white pt-0.5">
+                    Free SRRV Application Assistance
+                  </p>
+                  <p className="text-xs leading-relaxed text-white/80">
+                    As an accredited marketer of the PRA, we handle your
+                    entire SRRV visa process without charging any agency fees.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </header>
 
       {/* Mobile Compact On-Page Section Control */}
       <div className="lg:hidden sticky top-[68px] z-30 bg-[#F6F5F0]/95 backdrop-blur-md border-b border-[#101C34]/12">
@@ -354,13 +221,13 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
         </div>
       </div>
 
-      {/* Main Long-Form Editorial Content + Sticky Desktop TOC */}
+      {/* Main Long-Form Editorial Content (Left 9 Cols) + Right Sticky Desktop Sidebar (3 Cols) */}
       <div className="editorial-container py-16 sm:py-24 lg:py-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Sticky Desktop Table of Contents (3 Columns) */}
+          {/* Right Sticky Desktop Table of Contents (3 Columns) */}
           <aside
             aria-label="On this page"
-            className="hidden lg:block lg:col-span-3 lg:sticky lg:top-28 space-y-8"
+            className="hidden lg:block lg:col-span-3 lg:order-2 lg:sticky lg:top-28 space-y-8"
           >
             <div className="space-y-4">
               <p className="type-label text-[#4A5262]">In This Guide</p>
@@ -388,9 +255,7 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </nav>
             </div>
 
-            <ServiceAccreditationNote
-              agency={service.slug === 'srrv-retirement-visa' ? 'pra' : 'bi'}
-            />
+            <ServiceAccreditationNote agency={isSrrv ? 'pra' : 'bi'} />
 
             <div className="p-6 bg-[#101C34] text-white space-y-4">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#F5C400]">
@@ -411,9 +276,9 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
             </div>
           </aside>
 
-          {/* Editorial Main Reading Column (9 Columns) */}
-          <div className="lg:col-span-9 space-y-20 sm:space-y-24">
-            {/* Overview */}
+          {/* Editorial Main Reading Column (Left 9 Columns) */}
+          <div className="lg:col-span-9 lg:order-1 space-y-20 sm:space-y-24">
+            {/* Overview + Integrated 2x2 Essential Information */}
             <section id="overview" className="scroll-mt-28 space-y-6">
               <p className="type-label text-[#4A5262]">01 · Overview</p>
               <h2 className="type-subhead sm:text-[2.6rem] font-normal text-[#101C34]">
@@ -424,9 +289,39 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
                   <p key={para}>{para}</p>
                 ))}
               </div>
+              {service.quickFacts.length > 0 ? (
+                <dl
+                  aria-label="Quick overview"
+                  className="pt-4 max-w-[68ch] grid grid-cols-1 sm:grid-cols-2 gap-x-10 border-t border-[#101C34]/15"
+                >
+                  {service.quickFacts.map((fact) => {
+                    const isZeroFeeHighlight =
+                      isSrrv && fact.label === 'Expath Agency Fee';
+                    return (
+                      <div
+                        key={fact.label}
+                        className="py-4 border-b border-[#101C34]/12"
+                      >
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#4A5262]">
+                          {fact.label}
+                        </dt>
+                        <dd
+                          className={`mt-1.5 text-[0.98rem] leading-snug tabular-nums ${
+                            isZeroFeeHighlight
+                              ? 'font-semibold text-[#101C34] underline decoration-[#F5C400] decoration-2 underline-offset-4'
+                              : 'font-medium text-[#101C34]'
+                          }`}
+                        >
+                          {fact.value}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              ) : null}
             </section>
 
-            {/* Program Options / Tracks (SRRV, 13A, ECC) */}
+            {/* Cohesive Categories / Stages / Options / Status Transitions */}
             {service.subOptions && service.subOptions.length > 0 ? (
               <section
                 id="options"
@@ -434,23 +329,23 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               >
                 <div>
                   <p className="type-label text-[#4A5262] mb-3">
-                    Categories & Tracks
+                    {service.optionsEyebrow ?? 'Categories & Tracks'}
                   </p>
                   <h2 className="type-subhead font-normal text-[#101C34]">
                     {service.subOptionsHeading ?? 'Available tracks'}
                   </h2>
                 </div>
 
-                <div className="space-y-6">
+                <div className="bg-white border border-[#101C34]/12 divide-y divide-[#101C34]/12">
                   {service.subOptions.map((opt) => (
                     <div
                       key={opt.name}
-                      className="bg-white border border-[#101C34]/12 p-7 sm:p-9 space-y-3"
+                      className="px-6 py-6 sm:px-8 sm:py-7 space-y-2"
                     >
                       <h3 className="text-xl sm:text-2xl font-medium text-[#101C34]">
                         {opt.name}
                       </h3>
-                      <p className="text-xs uppercase tracking-[0.12em] text-[#4A5262]">
+                      <p className="text-xs uppercase tracking-[0.12em] leading-relaxed text-[#4A5262]">
                         {opt.eligibility}
                       </p>
                       <p className="text-[1rem] leading-[1.75] text-[#4A5262] max-w-[68ch] pt-1">
@@ -462,13 +357,15 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </section>
             ) : null}
 
-            {/* Eligibility */}
+            {/* Eligibility / Qualifying Circumstances */}
             <section
               id="eligibility"
               className="scroll-mt-28 pt-12 border-t border-[#101C34]/12 space-y-7"
             >
               <div>
-                <p className="type-label text-[#4A5262] mb-3">Eligibility</p>
+                <p className="type-label text-[#4A5262] mb-3">
+                  {service.eligibilityEyebrow ?? 'Eligibility'}
+                </p>
                 <h2 className="type-subhead font-normal text-[#101C34]">
                   {service.eligibilityHeading}
                 </h2>
@@ -490,36 +387,38 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </ul>
             </section>
 
-            {/* Benefits or Purpose */}
-            <section
-              id="benefits"
-              className="scroll-mt-28 pt-12 border-t border-[#101C34]/12 space-y-8"
-            >
-              <div>
-                <p className="type-label text-[#4A5262] mb-3">
-                  Benefits & Purpose
-                </p>
-                <h2 className="type-subhead font-normal text-[#101C34]">
-                  {service.benefitsHeading}
-                </h2>
-              </div>
+            {/* Benefits, Purpose, or Case Assessment */}
+            {service.benefitsPoints && service.benefitsPoints.length > 0 ? (
+              <section
+                id="benefits"
+                className="scroll-mt-28 pt-12 border-t border-[#101C34]/12 space-y-8"
+              >
+                <div>
+                  <p className="type-label text-[#4A5262] mb-3">
+                    {service.benefitsEyebrow ?? 'Benefits & Purpose'}
+                  </p>
+                  <h2 className="type-subhead font-normal text-[#101C34]">
+                    {service.benefitsHeading}
+                  </h2>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
-                {service.benefitsPoints.map((benefit, idx) => (
-                  <div
-                    key={benefit}
-                    className="pt-5 border-t border-[#101C34]/18 space-y-2"
-                  >
-                    <span className="text-xs font-semibold tracking-[0.14em] tabular-nums text-[#4A5262]">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <p className="text-[1rem] leading-[1.7] text-[#111111]">
-                      {benefit}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+                  {service.benefitsPoints.map((benefit, idx) => (
+                    <div
+                      key={benefit}
+                      className="pt-5 border-t border-[#101C34]/18 space-y-2"
+                    >
+                      <span className="text-xs font-semibold tracking-[0.14em] tabular-nums text-[#4A5262]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <p className="text-[1rem] leading-[1.7] text-[#111111]">
+                        {benefit}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
             {/* Editorial Secondary Visual Break */}
             <div className="pt-4">
@@ -530,7 +429,7 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               />
             </div>
 
-            {/* Document Requirements Checklist */}
+            {/* Unified Compact Document Requirements Checklist */}
             <section
               id="documents"
               className="scroll-mt-28 pt-12 border-t border-[#101C34]/12 space-y-8"
@@ -545,20 +444,20 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
                 </p>
               </div>
 
-              <div className="space-y-8">
+              <div className="border-t border-[#101C34]/15 divide-y divide-[#101C34]/15 max-w-[70ch]">
                 {service.documentGroups.map((group) => (
                   <div
                     key={group.groupTitle}
-                    className="bg-white border border-[#101C34]/12 p-7 sm:p-9 space-y-5"
+                    className="py-6 first:pt-6 last:pb-0 space-y-4"
                   >
-                    <h3 className="text-lg font-semibold text-[#101C34] pb-3 border-b border-[#101C34]/10">
+                    <h3 className="text-base font-semibold text-[#101C34]">
                       {group.groupTitle}
                     </h3>
-                    <ul className="space-y-3.5">
+                    <ul className="divide-y divide-[#101C34]/10">
                       {group.items.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-3.5 text-[0.98rem] leading-[1.65] text-[#4A5262]"
+                          className="flex items-start gap-3.5 py-3 first:pt-0 last:pb-0 text-[0.98rem] leading-[1.65] text-[#4A5262]"
                         >
                           <span
                             aria-hidden="true"
@@ -573,14 +472,14 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </div>
             </section>
 
-            {/* Application Process */}
+            {/* Numbered Application Process */}
             <section
               id="process"
               className="scroll-mt-28 pt-12 border-t border-[#101C34]/12 space-y-8"
             >
               <div>
                 <p className="type-label text-[#4A5262] mb-3">
-                  Application Sequence
+                  {service.processEyebrow ?? 'Application Sequence'}
                 </p>
                 <h2 className="type-subhead font-normal text-[#101C34]">
                   {service.processHeading}
@@ -648,9 +547,7 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </div>
 
               <div className="lg:hidden max-w-[70ch]">
-                <ServiceAccreditationNote
-                  agency={service.slug === 'srrv-retirement-visa' ? 'pra' : 'bi'}
-                />
+                <ServiceAccreditationNote agency={isSrrv ? 'pra' : 'bi'} />
               </div>
             </section>
 

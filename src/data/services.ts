@@ -60,20 +60,30 @@ export interface VisaService {
   quickFacts: ServiceQuickFact[];
   overviewHeading: string;
   overviewParagraphs: string[];
+  optionsEyebrow?: string;
+  optionsTocLabel?: string;
   subOptionsHeading?: string;
   subOptions?: ServiceOption[];
+  eligibilityEyebrow?: string;
+  eligibilityTocLabel?: string;
   eligibilityHeading: string;
   eligibilityPoints: string[];
+  benefitsEyebrow?: string;
+  benefitsTocLabel?: string;
   benefitsHeading: string;
   benefitsPoints: string[];
+  documentsTocLabel?: string;
   documentsHeading: string;
   documentsIntro: string;
   documentGroups: {
     groupTitle: string;
     items: string[];
   }[];
+  processEyebrow?: string;
+  processTocLabel?: string;
   processHeading: string;
   processSteps: ServiceStep[];
+  feesTocLabel?: string;
   feesHeading: string;
   feesPoints: string[];
   governmentNotice: string;
@@ -290,7 +300,7 @@ export const VISA_SERVICES: VisaService[] = [
     categoryLabel: 'Residency & Long-Term Stay',
     navSubtitle: 'Permanent Philippine residency for foreign nationals married to Filipino citizens',
     pathwayPrompt: 'I am married to a Filipino citizen',
-    heroVariant: 'editorial-split',
+    heroVariant: 'cinematic-bottom',
     heroLocation: 'Bureau of Immigration · Non-Quota Immigrant Residency',
     heroImage: SERVICE_IMAGES['13a-marriage-visa'].src,
     heroImageAlt: SERVICE_IMAGES['13a-marriage-visa'].alt,
@@ -323,6 +333,8 @@ export const VISA_SERVICES: VisaService[] = [
       'Unlike temporary visas, the 13A does not require a retirement time deposit or corporate employer sponsorship. When applied for inside the Philippines through the Bureau of Immigration, it is first issued on a one-year probationary basis. Before the probationary year expires, the couple files for conversion (amendment) to Permanent Resident status.',
       'Expath coordinates your civil registry checks, BI clearances, joint petition letters, interim tourist extensions, and personal hearing appearances so you and your spouse can navigate Bureau of Immigration requirements smoothly.',
     ],
+    optionsEyebrow: 'Residency Stages',
+    optionsTocLabel: 'Residency Stages',
     subOptionsHeading: 'Two-stage residency progression',
     subOptions: [
       {
@@ -346,6 +358,8 @@ export const VISA_SERVICES: VisaService[] = [
       'The foreign spouse must maintain a valid authorized stay (such as a current 9A tourist visa) throughout the BI evaluation period.',
       'Unmarried children under 21 years old accompanying or joining the parent may be evaluated for derivative 13(a) eligibility depending on civil documentation.',
     ],
+    benefitsEyebrow: 'Residency Advantages',
+    benefitsTocLabel: 'Residency Advantages',
     benefitsHeading: 'Residency & employment advantages',
     benefitsPoints: [
       'Long-term permanent residency in the Philippines without a mandatory USD retirement deposit.',
@@ -452,7 +466,7 @@ export const VISA_SERVICES: VisaService[] = [
     categoryLabel: 'Employment & Tourist Visas',
     navSubtitle: 'Employer-sponsored commercial work authorization for foreign professionals',
     pathwayPrompt: 'I want to work in the Philippines',
-    heroVariant: 'architectural-dark',
+    heroVariant: 'cinematic-bottom',
     heroLocation: 'Bureau of Immigration & DOLE · Corporate Employment',
     heroImage: SERVICE_IMAGES['9g-working-visa'].src,
     heroImageAlt: SERVICE_IMAGES['9g-working-visa'].alt,
@@ -485,6 +499,23 @@ export const VISA_SERVICES: VisaService[] = [
       'Before the Bureau of Immigration approves a (9G) commercial visa, the employer must secure an Alien Employment Permit (AEP) from the Department of Labor and Employment (DOLE), including mandatory labor market publication confirming that the specialized role requires foreign expertise.',
       'Expath works alongside both HR teams and incoming foreign professionals to align TIN registration, DOLE AEP publication, Provisional Work Permits (PWP) when immediate onboarding is needed, and BI (9G) visa implementation.',
     ],
+    optionsEyebrow: 'Permit & Visa Distinction',
+    optionsTocLabel: 'AEP & 9G Structure',
+    subOptionsHeading: 'Employment authorization vs. immigration status',
+    subOptions: [
+      {
+        name: 'DOLE Alien Employment Permit (AEP)',
+        eligibility: 'Work authorization issued by the Department of Labor and Employment (DOLE)',
+        details:
+          'Permits a foreign national to perform a specific specialized, technical, or managerial role for a Philippine-registered employer following labor market publication. An AEP authorizes employment duties but does not by itself confer long-term immigration stay.',
+      },
+      {
+        name: 'BI (9G) Pre-Arranged Employment Visa (and Optional PWP)',
+        eligibility: 'Immigration status issued by the Bureau of Immigration tied to the sponsoring company',
+        details:
+          'Grants 1-, 2-, or 3-year legal stay and multiple-entry privileges matching the approved contract and AEP. Where onboarding begins while the (9G) petition is pending, the Bureau of Immigration may issue an interim Provisional Work Permit (PWP) once the AEP application is filed.',
+      },
+    ],
     eligibilityHeading: 'Employer & employee eligibility',
     eligibilityPoints: [
       'The petitioning company must be legally registered in the Philippines (SEC or DTI registration, valid Mayor’s/Business Permit, BIR registration, and updated corporate filings).',
@@ -493,6 +524,8 @@ export const VISA_SERVICES: VisaService[] = [
       'The applicant must hold a valid passport and clean BI/derogatory record, and maintain lawful stay in the Philippines during in-country conversion.',
       'Accompanying legal spouse and unmarried children under 21 years old may be petitioned as (9G) dependents (derivative visas do not authorize dependents to work locally without separate authorization).',
     ],
+    benefitsEyebrow: 'Employment Status',
+    benefitsTocLabel: 'Status Advantages',
     benefitsHeading: 'Advantages of (9G) employment status',
     benefitsPoints: [
       'Full legal authorization to perform gainful employment for the sponsoring company in the Philippines.',
@@ -633,6 +666,31 @@ export const VISA_SERVICES: VisaService[] = [
       'The Bureau of Immigration offers structured extension increments, beginning with a 29-day Visa Waiver for visa-free entrants (bringing the stay to 59 days), followed by 1-month, 2-month, or — at qualifying offices and under BI discretion — 6-month Long-Stay Visitor Visa Extensions (LSVVE).',
       'Expath handles extension calculations, ACR I-Card coordination, and timely Bureau of Immigration submissions in Cebu so you avoid missed deadlines, queues, and overstay penalties.',
     ],
+    optionsEyebrow: 'Extension Intervals',
+    optionsTocLabel: 'Extension Options',
+    subOptionsHeading: 'Applicable tourist stay extension options',
+    subOptions: [
+      {
+        name: '29-Day Visa Waiver (First Extension)',
+        eligibility: 'Visa-free entrants (EO 408) extending past their initial 30-day entry stamp',
+        details:
+          'Extends an initial 30-day visa-free arrival by 29 days, bringing cumulative authorized stay to 59 days. Filed before the 30-day stamp expires and does not yet trigger the mandatory Tourist ACR I-Card.',
+      },
+      {
+        name: '1-Month or 2-Month Regular Extensions',
+        eligibility: 'Visa-free nationals beyond 59 days and 9(a) embassy-visa entrants',
+        details:
+          'Standard Bureau of Immigration extension increments for ongoing temporary stays. Crossing 59 cumulative days triggers mandatory issuance of the microchip-enabled Tourist ACR I-Card (valid for one year).',
+      },
+      {
+        name: '6-Month Long-Stay Visitor Visa Extension (LSVVE)',
+        eligibility: 'Qualifying visitors at participating Bureau of Immigration offices',
+        details:
+          'Longer extension window available to eligible nationalities with clean BI compliance and ACR I-Card standing. Availability, eligibility, and approval remain subject to current BI district office guidelines and discretion.',
+      },
+    ],
+    eligibilityEyebrow: 'Stay Rules & Caps',
+    eligibilityTocLabel: 'Stay Rules & Limits',
     eligibilityHeading: 'Nationality rules & maximum stay limits',
     eligibilityPoints: [
       'Visa-free nationals (EO 408 countries): Receive an initial 30-day entry stamp (some nationalities receive 14 or 59 days under bilateral rules) and may extend cumulatively up to a general maximum of 36 months, subject to BI Commissioner approval for extended thresholds.',
@@ -640,6 +698,8 @@ export const VISA_SERVICES: VisaService[] = [
       'Holders of passports valid for at least 6 months beyond the intended stay and carrying no derogatory Bureau of Immigration record.',
       'Applicants who have stayed past their authorized date must resolve overstay fines — and where required, file a Motion for Reconsideration — before receiving further extensions or departing.',
     ],
+    benefitsEyebrow: 'Compliance & Planning',
+    benefitsTocLabel: 'Compliance Benefits',
     benefitsHeading: 'Why proactive extension management matters',
     benefitsPoints: [
       'Keeps your immigration record completely clean for future SRRV, 13A, or 9G conversions.',
@@ -669,6 +729,7 @@ export const VISA_SERVICES: VisaService[] = [
         ],
       },
     ],
+    processTocLabel: 'Extension Process',
     processHeading: 'How tourist extensions are processed',
     processSteps: [
       {
@@ -696,6 +757,7 @@ export const VISA_SERVICES: VisaService[] = [
           'Receive your passport with updated BI extension receipt and track ACR I-Card issuance (valid for 1 year for tourists) plus future ECC-A planning if staying 6 months or longer.',
       },
     ],
+    feesTocLabel: 'ACR I-Card & Fees',
     feesHeading: 'ACR I-Card, fees & departure planning',
     feesPoints: [
       'Crossing 59 days: Any tourist extending beyond 59 cumulative days must pay for and obtain a microchip-enabled Tourist ACR I-Card (valid for one year; separate USD-denominated BI fee converted to PHP).',
@@ -737,7 +799,7 @@ export const VISA_SERVICES: VisaService[] = [
     category: 'immigration-assistance',
     categoryLabel: 'Immigration Assistance',
     navSubtitle: 'Formal BI petitions for status regularization, overstay cases, and adverse rulings',
-    heroVariant: 'architectural-dark',
+    heroVariant: 'cinematic-bottom',
     heroLocation: 'Bureau of Immigration · Formal Review & Case Assessment',
     heroImage: SERVICE_IMAGES['motion-for-reconsideration'].src,
     heroImageAlt: SERVICE_IMAGES['motion-for-reconsideration'].alt,
@@ -764,19 +826,23 @@ export const VISA_SERVICES: VisaService[] = [
       { label: 'Outcome Nature', value: 'Discretionary — approval is never automatic' },
       { label: 'First Step', value: 'Confidential case & BI record assessment' },
     ],
-    overviewHeading: 'Structured representation when immigration matters become complex',
+    overviewHeading: 'Structured administrative guidance when immigration matters become complex',
     overviewParagraphs: [
       'A Motion for Reconsideration (MR) is a formal administrative pleading filed with the Bureau of Immigration asking the agency to revisit an adverse order, evaluate humanitarian or factual circumstances surrounding an overstay, or update an irregular status upon settlement of assessed penalties.',
       'Important policy reality: Filing a Motion for Reconsideration does not automatically reverse an immigration decision or halt enforcement. Furthermore, the Bureau of Immigration has issued strict circulars limiting MRs for certain denied visa applications — meaning that in some cases, filing a corrected new application, downgrading first, or pursuing voluntary compliance is the appropriate lawful remedy.',
       'Expath approaches every MR or overstay matter with discretion and realism. We begin with a factual review of your immigration history, passport stamps, and BI records before recommending any filing.',
     ],
-    eligibilityHeading: 'Situations where an MR or case review may be evaluated',
+    eligibilityEyebrow: 'Applicable Circumstances',
+    eligibilityTocLabel: 'When MR Applies',
+    eligibilityHeading: 'When a Motion for Reconsideration may be appropriate',
     eligibilityPoints: [
       'Extended tourist overstays (such as stays exceeding 6 months or 12 months past authorized expiration) requiring Commissioner-level authorization to update stay and settle arrears prior to departure or visa conversion.',
       'Foreign nationals who failed to downgrade an expired work or resident visa on time and must account for the lapse before clearing BI records.',
       'Selected adverse administrative rulings where material facts, documentary errors, or excusable circumstances warrant formal reconsideration under prevailing BI rules.',
-      'Cases involving prior derogatory hits, watchlist confusion, or blacklist-lifting inquiries where coordinated legal/immigration review is necessary.',
+      'Cases involving prior derogatory hits, watchlist confusion, or blacklist-lifting inquiries where coordinated administrative review is necessary.',
     ],
+    benefitsEyebrow: 'Case Assessment',
+    benefitsTocLabel: 'Case Assessment',
     benefitsHeading: 'What a careful case assessment provides',
     benefitsPoints: [
       'Clarity on whether an MR is actually permissible under current BI circulars — or whether refiling or downgrading is the safer path.',
@@ -784,6 +850,7 @@ export const VISA_SERVICES: VisaService[] = [
       'Coherent, respectful, well-documented written submissions aligned with Bureau of Immigration procedural formatting.',
       'Realistic planning for potential outcomes, including regularizing stay, clearing penalties, or preparing for an orderly departure with an ECC.',
     ],
+    documentsTocLabel: 'Supporting Documents',
     documentsHeading: 'Typical supporting documentation',
     documentsIntro:
       'Every reconsideration or regularization file is fact-specific. Documentation is tailored strictly to the nature of the lapse or BI order.',
@@ -806,6 +873,8 @@ export const VISA_SERVICES: VisaService[] = [
         ],
       },
     ],
+    processEyebrow: 'Review Sequence',
+    processTocLabel: 'Case Process',
     processHeading: 'How Expath handles sensitive BI cases',
     processSteps: [
       {
@@ -839,6 +908,7 @@ export const VISA_SERVICES: VisaService[] = [
           'Implement the BI resolution — whether updating authorized stay, securing an ECC for departure, or transitioning into a valid visa category.',
       },
     ],
+    feesTocLabel: 'Fees & Outcomes',
     feesHeading: 'Filing fees, fines & possible outcomes',
     feesPoints: [
       'Depending on the case, the Bureau of Immigration assesses MR filing fees, legal research fees, express lane fees, and — for overstays — accumulated monthly extension arrears, monthly overstay fines, and ACR I-Card fees.',
@@ -880,7 +950,7 @@ export const VISA_SERVICES: VisaService[] = [
     category: 'immigration-assistance',
     categoryLabel: 'Immigration Assistance',
     navSubtitle: 'Properly canceling a 9G, 13A, or long-term visa when sponsorship or status changes',
-    heroVariant: 'editorial-split',
+    heroVariant: 'cinematic-bottom',
     heroLocation: 'Bureau of Immigration · Status Transition',
     heroImage: SERVICE_IMAGES['visa-downgrade'].src,
     heroImageAlt: SERVICE_IMAGES['visa-downgrade'].alt,
@@ -913,6 +983,31 @@ export const VISA_SERVICES: VisaService[] = [
       'A Visa Downgrade formally cancels the existing visa and reverts the foreign national to a 9(a) Temporary Visitor Visa, typically granting a 59-day window from the date of approval (or last valid status) to wind down personal affairs, apply for a new visa category, or depart the Philippines lawfully.',
       'Skipping a required visa downgrade — or attempting to fly out on an expired or employer-terminated (9G) visa — can result in blocked boarding at airport immigration, fines, or complications for future re-entry. Expath manages the downgrade, AEP cancellation coordination, and subsequent ECC-A filing in sequence.',
     ],
+    optionsEyebrow: 'Status Transitions',
+    optionsTocLabel: 'Status Transitions',
+    subOptionsHeading: 'Common visa downgrade transitions & next steps',
+    subOptions: [
+      {
+        name: '(9G) Working Visa → 9(a) Temporary Visitor Status',
+        eligibility: 'Resignation, termination, end of contract, or transferring to a new Philippine employer',
+        details:
+          'Requires a co-signed employer cancellation letter or separation proof alongside DOLE AEP cancellation. Upon BI Downgrading Order implementation, next steps typically include securing an ECC-A prior to departure or applying under a new sponsoring employer.',
+      },
+      {
+        name: '13(a) Marriage Visa → 9(a) Temporary Visitor Status',
+        eligibility: 'Dissolution of marriage, annulment, or permanent departure from the Philippines',
+        details:
+          'Requires formal BI downgrading/cancellation approval, ACR I-Card surrender or update, and case-specific civil documentation. Next steps depend on whether the foreign national intends to depart with an ECC-A or qualify for an independent visa category.',
+      },
+      {
+        name: '9(f) Student or Other Long-Term Visas → 9(a) Temporary Visitor Status',
+        eligibility: 'Graduation, school withdrawal, or transitioning to employment or retirement residency',
+        details:
+          'Supported by official school release or sponsoring institution clearance. Eligibility to revert directly to 9(a) and the resulting stay window depend on current BI rules and whether the prior visa expired before filing.',
+      },
+    ],
+    eligibilityEyebrow: 'Qualifying Triggers',
+    eligibilityTocLabel: 'When Required',
     eligibilityHeading: 'When a visa downgrade is required',
     eligibilityPoints: [
       'Resignation, termination, end of contract, or company closure affecting a (9G) Pre-Arranged Employment Visa holder (accompanied by cancellation of the DOLE Alien Employment Permit).',
@@ -921,6 +1016,8 @@ export const VISA_SERVICES: VisaService[] = [
       'Dissolution of marriage (annulment, legal separation, or passing of the Filipino spouse) affecting an active 13(a) visa.',
       'Expired visas: If a (9G) or other visa has already expired without timely downgrading, additional overstay assessments or reconsideration steps may be required alongside the downgrade.',
     ],
+    benefitsEyebrow: 'Compliance Protection',
+    benefitsTocLabel: 'Record Protection',
     benefitsHeading: 'Why timely downgrading protects your record',
     benefitsPoints: [
       'Maintains a clean Bureau of Immigration compliance record for future Philippine visa applications or visits.',
@@ -951,6 +1048,7 @@ export const VISA_SERVICES: VisaService[] = [
         ],
       },
     ],
+    processTocLabel: 'Downgrade Process',
     processHeading: 'Visa downgrading & departure sequence',
     processSteps: [
       {
@@ -984,6 +1082,7 @@ export const VISA_SERVICES: VisaService[] = [
           'If departing the Philippines, immediately schedule your personal appearance for an ECC-A. If staying, transition smoothly into your new visa filing or 9(a) extension.',
       },
     ],
+    feesTocLabel: 'Timeline & ECC Link',
     feesHeading: 'Processing timeline & exit clearance link',
     feesPoints: [
       'Bureau of Immigration downgrading generally takes approximately 2 to 4 weeks from complete submission, though timelines depend on BI office workload and whether central office approval is required.',
@@ -1059,6 +1158,8 @@ export const VISA_SERVICES: VisaService[] = [
       'Many travelers and expats are caught off guard at airport immigration counters because they stayed past six months on a tourist visa or recently downgraded a long-term visa without securing an ECC-A beforehand. Without the required certificate, immigration officers will not clear the passenger for international departure.',
       'Expath prepares your ECC-A dossier, confirms your stay and ACR I-Card records are completely up to date, and guides your mandatory personal appearance at the Bureau of Immigration in Cebu well ahead of your departure date.',
     ],
+    optionsEyebrow: 'Clearance Categories',
+    optionsTocLabel: 'ECC-A vs. ECC-B',
     subOptionsHeading: 'ECC-A vs. ECC-B: Know which clearance applies',
     subOptions: [
       {
@@ -1076,6 +1177,8 @@ export const VISA_SERVICES: VisaService[] = [
           'Issued alongside a Re-Entry Permit (RP) or Special Return Certificate (SRC). Typically secured at a BI office prior to travel or paid at designated international airport BI counters before immigration inspection.',
       },
     ],
+    eligibilityEyebrow: 'Who Requires ECC-A',
+    eligibilityTocLabel: 'Who Needs ECC-A',
     eligibilityHeading: 'Who must obtain an ECC-A prior to departure',
     eligibilityPoints: [
       'Holders of 9(a) Temporary Visitor / Tourist Visas who have remained continuously in the Philippines for six (6) months or more.',
@@ -1084,6 +1187,8 @@ export const VISA_SERVICES: VisaService[] = [
       'Foreign nationals ordered to leave the country (Order to Leave) after resolving an immigration case.',
       'Note on SRRV holders: Active SRRV holders in good standing with a valid PRA SRRV ID are exempt from ECC requirements for temporary travel (confirm with PRA for permanent SRRV cancellation).',
     ],
+    benefitsEyebrow: 'Departure Readiness',
+    benefitsTocLabel: 'Departure Planning',
     benefitsHeading: 'Why early ECC planning prevents travel disruption',
     benefitsPoints: [
       'Eliminates the risk of missed flights and off-loading at Mactan-Cebu or NAIA immigration counters.',
@@ -1107,6 +1212,7 @@ export const VISA_SERVICES: VisaService[] = [
         ],
       },
     ],
+    processTocLabel: 'Clearance Process',
     processHeading: 'Departure clearance timeline',
     processSteps: [
       {
@@ -1134,6 +1240,7 @@ export const VISA_SERVICES: VisaService[] = [
           'Collect your official ECC-A certificate and keep it inside your passport along with your BI receipts for inspection by immigration officers upon departure.',
       },
     ],
+    feesTocLabel: 'Timing & Fees',
     feesHeading: 'Timing, fees & airport reminders',
     feesPoints: [
       'Apply early: Although the Bureau of Immigration sets a minimum filing rule of at least 72 hours before departure, applying 7 to 14 days prior to your flight provides a critical safety buffer for weekends, holidays, or manual verification.',

@@ -22,9 +22,11 @@ import { BrandLogo } from './BrandLogo';
 const DARK_HERO_ROUTES = new Set<string>([
   '/',
   '/services/srrv-retirement-visa',
+  '/services/13a-marriage-visa',
   '/services/9g-working-visa',
   '/services/9a-tourist-visa-extension',
   '/services/motion-for-reconsideration',
+  '/services/visa-downgrade',
   '/services/ecc',
 ]);
 
