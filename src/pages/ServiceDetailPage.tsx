@@ -1,3 +1,11 @@
+/**
+ * Service detail implementation for the six Bureau of Immigration service pages:
+ * 13A Marriage Visa, 9G Working Visa, 9A Tourist Visa Extension,
+ * Motion for Reconsideration, Visa Downgrade, and ECC Exit Clearance.
+ *
+ * Applies the approved SRRV visual design values while remaining completely
+ * decoupled from the protected, read-only SrrvRetirementVisaPage.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, Info } from 'lucide-react';
@@ -57,7 +65,6 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
   const [readProgress, setReadProgress] = useState(0);
 
   const related = getRelatedServices(service.relatedSlugs);
-  const isSrrv = service.slug === 'srrv-retirement-visa';
   const ctaCode = service.code === 'DOWNGRADE' ? 'Downgrade' : service.code;
 
   useEffect(() => {
@@ -173,26 +180,6 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
                 </MagneticButton>
               </div>
             </div>
-
-            {isSrrv ? (
-              <div className="lg:col-span-3 lg:pb-1">
-                <div className="border-t-2 border-[#F5C400] pt-5 space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F5C400]">
-                    Our Signature Offer
-                  </p>
-                  <p className="text-3xl sm:text-[2.15rem] font-semibold tracking-[-0.025em] leading-none text-[#F5C400]">
-                    $0 Agency Fees
-                  </p>
-                  <p className="text-sm font-medium text-white pt-0.5">
-                    Free SRRV Application Assistance
-                  </p>
-                  <p className="text-xs leading-relaxed text-white/80">
-                    As an accredited marketer of the PRA, we handle your
-                    entire SRRV visa process without charging any agency fees.
-                  </p>
-                </div>
-              </div>
-            ) : null}
           </div>
         </div>
       </header>
@@ -255,7 +242,7 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </nav>
             </div>
 
-            <ServiceAccreditationNote agency={isSrrv ? 'pra' : 'bi'} />
+            <ServiceAccreditationNote agency="bi" />
 
             <div className="p-6 bg-[#101C34] text-white space-y-4">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#F5C400]">
@@ -294,29 +281,19 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
                   aria-label="Quick overview"
                   className="pt-4 max-w-[68ch] grid grid-cols-1 sm:grid-cols-2 gap-x-10 border-t border-[#101C34]/15"
                 >
-                  {service.quickFacts.map((fact) => {
-                    const isZeroFeeHighlight =
-                      isSrrv && fact.label === 'Expath Agency Fee';
-                    return (
-                      <div
-                        key={fact.label}
-                        className="py-4 border-b border-[#101C34]/12"
-                      >
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#4A5262]">
-                          {fact.label}
-                        </dt>
-                        <dd
-                          className={`mt-1.5 text-[0.98rem] leading-snug tabular-nums ${
-                            isZeroFeeHighlight
-                              ? 'font-semibold text-[#101C34] underline decoration-[#F5C400] decoration-2 underline-offset-4'
-                              : 'font-medium text-[#101C34]'
-                          }`}
-                        >
-                          {fact.value}
-                        </dd>
-                      </div>
-                    );
-                  })}
+                  {service.quickFacts.map((fact) => (
+                    <div
+                      key={fact.label}
+                      className="py-4 border-b border-[#101C34]/12"
+                    >
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#4A5262]">
+                        {fact.label}
+                      </dt>
+                      <dd className="mt-1.5 text-[0.98rem] leading-snug tabular-nums font-medium text-[#101C34]">
+                        {fact.value}
+                      </dd>
+                    </div>
+                  ))}
                 </dl>
               ) : null}
             </section>
@@ -547,7 +524,7 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
               </div>
 
               <div className="lg:hidden max-w-[70ch]">
-                <ServiceAccreditationNote agency={isSrrv ? 'pra' : 'bi'} />
+                <ServiceAccreditationNote agency="bi" />
               </div>
             </section>
 

@@ -182,15 +182,37 @@ test('all 7 visa services map cleanly to organized WebP service photography with
   assert.equal(SERVICE_IMAGES.ecc.isUploadedEditorial, false);
 });
 
-test('all 7 service pages share unified cinematic hero, valid non-self related links, and SRRV-only agency fee offer', () => {
+test('protected SRRV data and six BI service pages maintain approved visual structure without agency-fee leakage', () => {
   const allSlugs = new Set(VISA_SERVICES.map((s) => s.slug));
   assert.equal(allSlugs.size, 7);
 
-  for (const service of VISA_SERVICES) {
+  const srrv = VISA_SERVICES.find((s) => s.slug === 'srrv-retirement-visa');
+  assert.ok(srrv, 'SRRV service definition must exist');
+  assert.equal(srrv.heroVariant, 'cinematic-bottom');
+  assert.equal(srrv.quickFacts.length, 4);
+  assert.ok(
+    srrv.quickFacts.some((f) => f.label === 'Expath Agency Fee'),
+    'SRRV must retain its Expath Agency Fee quick fact'
+  );
+  assert.equal(srrv.subOptions?.length, 3);
+  assert.equal(srrv.documentGroups.length, 2);
+
+  const sixBiSlugs = [
+    '13a-marriage-visa',
+    '9g-working-visa',
+    '9a-tourist-visa-extension',
+    'motion-for-reconsideration',
+    'visa-downgrade',
+    'ecc',
+  ];
+
+  for (const slug of sixBiSlugs) {
+    const service = VISA_SERVICES.find((s) => s.slug === slug);
+    assert.ok(service, `Missing service definition for ${slug}`);
     assert.equal(
       service.heroVariant,
       'cinematic-bottom',
-      `Expected unified dark cinematic hero on ${service.slug}`
+      `Expected dark cinematic hero on ${service.slug}`
     );
     assert.equal(
       service.quickFacts.length,
@@ -209,15 +231,13 @@ test('all 7 service pages share unified cinematic hero, valid non-self related l
       assert.ok(allSlugs.has(rel), `Unknown related slug ${rel} on ${service.slug}`);
     }
 
-    if (service.slug !== 'srrv-retirement-visa') {
-      const hasZeroFeeFact = service.quickFacts.some((f) =>
-        /\$0\s*agency/i.test(f.value)
-      );
-      assert.equal(
-        hasZeroFeeFact,
-        false,
-        `SRRV $0 Agency Fee must not leak onto ${service.slug}`
-      );
-    }
+    const hasZeroFeeFact = service.quickFacts.some((f) =>
+      /\$0\s*agency/i.test(f.value)
+    );
+    assert.equal(
+      hasZeroFeeFact,
+      false,
+      `SRRV $0 Agency Fee must not leak onto ${service.slug}`
+    );
   }
 });

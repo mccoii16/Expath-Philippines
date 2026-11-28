@@ -26,9 +26,9 @@ const ServiceDetailPage = lazy(() =>
     default: mod.ServiceDetailPage,
   }))
 );
-const SrrvServicePage = lazy(() =>
-  import('./pages/SrrvServicePage').then((mod) => ({
-    default: mod.SrrvServicePage,
+const SrrvRetirementVisaPage = lazy(() =>
+  import('./pages/SrrvRetirementVisaPage').then((mod) => ({
+    default: mod.SrrvRetirementVisaPage,
   }))
 );
 const FaqPage = lazy(() =>
@@ -100,7 +100,7 @@ function PublicAnimatedRoutes() {
             <Route path="/services" element={<ServicesOverviewPage />} />
             <Route
               path="/services/srrv-retirement-visa"
-              element={<SrrvServicePage />}
+              element={<SrrvRetirementVisaPage />}
             />
             <Route
               path="/services/13a-marriage-visa"
