@@ -29,7 +29,10 @@ export function ServicesOverviewPage() {
                 permits, tourist extensions, and sensitive Bureau of Immigration
                 representation.
               </p>
-              <MagneticButton to="/contact" variant="navy">
+              <MagneticButton
+                href={COMPANY_INFO.consultationBookingUrl}
+                variant="navy"
+              >
                 Book a Consultation
               </MagneticButton>
             </div>
@@ -98,17 +101,19 @@ export function ServicesOverviewPage() {
                         {service.summary}
                       </p>
 
-                      <div className="pt-2 flex flex-wrap items-center gap-6">
+                      <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
                         <Link
                           to={service.path}
-                          className="inline-flex items-center gap-2 text-sm font-semibold text-[#101C34] editorial-link"
+                          className="group inline-flex items-center min-h-[44px] min-w-[44px] py-2 text-sm font-semibold text-[#101C34]"
                         >
-                          <span>Explore full {service.code} guide</span>
-                          <ArrowUpRight size={16} aria-hidden="true" />
+                          <span className="inline-flex items-center gap-2 border-b border-transparent group-hover:border-[#101C34] transition-colors pb-0.5">
+                            <span>Explore full {service.code} guide</span>
+                            <ArrowUpRight size={16} aria-hidden="true" />
+                          </span>
                         </Link>
                         <Link
                           to={`/contact?service=${encodeURIComponent(service.slug)}`}
-                          className="text-sm text-[#4A5262] hover:text-[#101C34] transition-colors"
+                          className="inline-flex items-center min-h-[44px] min-w-[44px] py-2 text-sm text-[#4A5262] hover:text-[#101C34] transition-colors"
                         >
                           Inquire about {service.code}
                         </Link>

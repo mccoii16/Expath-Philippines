@@ -115,12 +115,14 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    to="/contact"
+                  <a
+                    href={COMPANY_INFO.consultationBookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="hover:text-white editorial-link"
                   >
                     Book Consultation
-                  </Link>
+                  </a>
                 </li>
                 <li>
                   <a

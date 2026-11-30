@@ -71,6 +71,8 @@ export const COMPANY_INFO = {
   phoneHref: 'tel:+639463412863',
   emailPrimary: 'inquiry@expathph.com',
   emailAssessment: 'sheila@expathph.com',
+  consultationBookingUrl:
+    'https://cal.id/sheila-ramos/free-srrv-consultation?overlayCalendar=true',
   consultationNote:
     'In-person office visits by appointment in Cebu IT Park, Cebu City; remote consultations available worldwide.',
   hoursNote:

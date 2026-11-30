@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { COMPANY_INFO } from '../data/brand';
 import { EXTENDED_FAQS, type FAQItem } from '../data/faq';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { MagneticButton } from '../components/MagneticButton';
@@ -133,7 +134,10 @@ export function FaqPage() {
                 and civil records. Request a tailored initial assessment.
               </p>
             </div>
-            <MagneticButton to="/contact" variant="yellow">
+            <MagneticButton
+              href={COMPANY_INFO.consultationBookingUrl}
+              variant="yellow"
+            >
               Book a Consultation
             </MagneticButton>
           </div>

@@ -29,9 +29,28 @@ export default defineConfig(() => {
       },
     ],
     resolve: {
+      dedupe: ['react', 'react-dom', 'react-router-dom'],
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
       },
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-dom',
+        'react-dom/client',
+        'react-router-dom',
+        'motion/react',
+        'lucide-react',
+        'gsap',
+        'gsap/ScrollTrigger',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+        'recharts',
+      ],
     },
     build: {
       rolldownOptions: {

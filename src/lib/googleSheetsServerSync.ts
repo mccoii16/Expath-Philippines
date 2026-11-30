@@ -1,10 +1,10 @@
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import {
   extractSpreadsheetId,
   formatManilaTimestamp,
   sanitizeSheetCell,
   SHEETS_API_BASE,
-} from './googleSheetsClient';
+} from './googleSheetsClient.js';
 
 export interface ServerInquirySyncPayload {
   inquiryId?: string;

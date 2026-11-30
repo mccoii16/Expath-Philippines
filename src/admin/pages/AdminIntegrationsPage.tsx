@@ -172,7 +172,11 @@ export function AdminIntegrationsPage() {
     void fetch('/api/integrations/sheets-status')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!active || !data) return;
+        if (!active) return;
+        if (!data) {
+          setServerAutoSync({ checked: true, configured: false, method: 'none' });
+          return;
+        }
         setServerAutoSync({
           checked: true,
           configured: Boolean(data.serverAutoSyncConfigured),

@@ -62,7 +62,7 @@ export function MagneticButton({
     }
   };
 
-  const baseClass = `group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-[0.875rem] font-medium tracking-[0.02em] whitespace-nowrap shrink-0 rounded-[2px] transition-[background-color,color,border-color,transform] duration-200 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${className}`;
+  const baseClass = `group inline-flex items-center justify-center gap-2.5 min-h-[44px] min-w-[44px] max-w-full px-6 py-3.5 text-[0.875rem] font-medium tracking-[0.02em] text-center sm:whitespace-nowrap shrink-0 rounded-[2px] transition-[background-color,color,border-color,transform] duration-200 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${className}`;
 
   const content = (
     <>
@@ -94,10 +94,13 @@ export function MagneticButton({
   }
 
   if (href) {
+    const isExternal = /^https?:\/\//i.test(href);
     return (
       <a
         ref={ref as React.RefObject<HTMLAnchorElement>}
         href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
         onClick={onClick}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}

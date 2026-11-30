@@ -197,7 +197,7 @@ function ServiceDetailContent({ service }: { service: VisaService }) {
             id="mobile-toc-select"
             value={activeId}
             onChange={(e) => jumpTo(e.target.value)}
-            className="flex-1 bg-white border border-[#101C34]/20 px-3 py-2 text-sm font-medium text-[#101C34] rounded-[2px]"
+            className="flex-1 min-h-[44px] bg-white border border-[#101C34]/20 px-3 py-2.5 text-sm font-medium text-[#101C34] rounded-[2px]"
           >
             {tocSections.map((sec) => (
               <option key={sec.id} value={sec.id}>

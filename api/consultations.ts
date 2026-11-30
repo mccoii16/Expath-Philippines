@@ -1,10 +1,10 @@
-import crypto from 'crypto';
-import type { IncomingMessage, ServerResponse } from 'http';
-import { validateConsultationInput } from '../src/lib/formValidation';
-import { autoSyncInquiryToGoogleSheet } from '../src/lib/googleSheetsServerSync';
+import crypto from 'node:crypto';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { validateConsultationInput } from '../src/lib/formValidation.js';
+import { autoSyncInquiryToGoogleSheet } from '../src/lib/googleSheetsServerSync.js';
 
 interface VercelRequest extends IncomingMessage {
-  body?: Record<string, unknown>;
+  body?: Record<string, unknown> | string;
 }
 
 interface VercelResponse extends ServerResponse {
@@ -31,18 +31,32 @@ function checkRateLimit(clientIp: string): boolean {
   return true;
 }
 
+function parseRequestBody(raw: unknown): Record<string, unknown> {
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') {
-    res.status(405).json({ ok: false, message: 'Method not allowed.' });
-    return;
-  }
+  try {
+    if (req.method !== 'POST') {
+      res.status(405).json({ ok: false, message: 'Method not allowed.' });
+      return;
+    }
 
-  const body = (req.body ?? {}) as Record<string, unknown>;
+    const body = parseRequestBody(req.body);
 
-  if (typeof body.companyWebsite === 'string' && body.companyWebsite.trim().length > 0) {
-    res.status(400).json({ ok: false, message: 'Unable to process this submission.' });
-    return;
-  }
+    if (typeof body.companyWebsite === 'string' && body.companyWebsite.trim().length > 0) {
+      res.status(400).json({ ok: false, message: 'Unable to process this submission.' });
+      return;
+    }
 
   const forwardedFor = req.headers['x-forwarded-for'];
   const clientIp =
@@ -141,4 +155,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     message:
       'Your consultation request has been securely logged with Expath Philippines. Our Cebu team will review your inquiry and follow up promptly.',
   });
+  } catch {
+    res.status(500).json({
+      ok: false,
+      message:
+        'Unable to process your consultation request right now. Please retry or email inquiry@expathph.com directly.',
+    });
+  }
 }

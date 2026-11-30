@@ -9,12 +9,11 @@ const HERO_VIDEO_POSTER = '/assets/video/hero-coast-poster.webp';
 
 interface HeroSectionProps {
   onFindVisa: () => void;
-  onBookConsultation: () => void;
+  onBookConsultation?: () => void;
 }
 
 export function HeroSection({
   onFindVisa,
-  onBookConsultation,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -151,7 +150,7 @@ export function HeroSection({
                 Find Your Visa
               </MagneticButton>
               <MagneticButton
-                onClick={onBookConsultation}
+                href={COMPANY_INFO.consultationBookingUrl}
                 variant="outline-light"
               >
                 Book a Consultation

@@ -1,5 +1,5 @@
-import type { FollowUpRecord, InquiryRecord, LeadRecord } from './crmTypes';
-import { toMillis } from './crmTypes';
+import type { FollowUpRecord, InquiryRecord, LeadRecord } from './crmTypes.js';
+import { toMillis } from './crmTypes.js';
 
 export const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 
