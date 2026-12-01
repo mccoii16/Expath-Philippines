@@ -108,6 +108,41 @@ service cloud.firestore {
         && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp);
     }
 
+    function isValidVisaFinderMetadata(vf) {
+      return vf is map
+        && vf.keys().hasAll([
+          'inquirySource', 'sourcePage', 'selectedPurpose', 'selectedPurposeLabel',
+          'recommendedService', 'alternativeServices', 'questionnaireVersion',
+          'answersShared', 'submittedAnswers', 'assessmentFlags',
+          'recommendationRationale', 'submissionTimestamp'
+        ])
+        && vf.keys().hasOnly([
+          'inquirySource', 'sourcePage', 'selectedPurpose', 'selectedPurposeLabel',
+          'recommendedService', 'alternativeServices', 'questionnaireVersion',
+          'answersShared', 'submittedAnswers', 'assessmentFlags',
+          'recommendationRationale', 'submissionTimestamp'
+        ])
+        && vf.inquirySource == 'visa_finder'
+        && isBoundedStr(vf.sourcePage, 120)
+        && isNonEmptyStr(vf.selectedPurpose, 1, 64)
+        && isNonEmptyStr(vf.selectedPurposeLabel, 1, 120)
+        && isBoundedStr(vf.recommendedService, 120)
+        && vf.alternativeServices is list
+        && vf.alternativeServices.size() <= 4
+        && (vf.alternativeServices.size() == 0 || (vf.alternativeServices[0] is string && vf.alternativeServices[0].size() <= 120))
+        && isNonEmptyStr(vf.questionnaireVersion, 1, 32)
+        && vf.answersShared is bool
+        && vf.submittedAnswers is list
+        && vf.submittedAnswers.size() <= 12
+        && (vf.answersShared == true || vf.submittedAnswers.size() == 0)
+        && (vf.submittedAnswers.size() == 0 || (vf.submittedAnswers[0] is string && vf.submittedAnswers[0].size() <= 240))
+        && vf.assessmentFlags is list
+        && vf.assessmentFlags.size() <= 12
+        && (vf.assessmentFlags.size() == 0 || (vf.assessmentFlags[0] is string && vf.assessmentFlags[0].size() <= 80))
+        && isBoundedStr(vf.recommendationRationale, 600)
+        && isBoundedStr(vf.submissionTimestamp, 40);
+    }
+
     function isValidInquiry(data) {
       return data.keys().hasAll([
           'referenceId', 'fullName', 'email', 'phone', 'nationality',
@@ -123,7 +158,7 @@ service cloud.firestore {
           'assignedTo', 'assignedToName', 'convertedLeadId', 'leadSource',
           'submissionPage', 'landingPage', 'referringUrl',
           'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm',
-          'createdAt', 'updatedAt'
+          'visaFinder', 'createdAt', 'updatedAt'
         ])
         && isNonEmptyStr(data.referenceId, 4, 32)
         && isNonEmptyStr(data.fullName, 2, 120)
@@ -147,6 +182,7 @@ service cloud.firestore {
         && isBoundedStr(data.utmCampaign, 120)
         && isBoundedStr(data.utmContent, 120)
         && isBoundedStr(data.utmTerm, 120)
+        && (!('visaFinder' in data) || isValidVisaFinderMetadata(data.visaFinder))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }

@@ -65,3 +65,12 @@ test('Dirty Dozen #12: Activity logs are strictly immutable append-only', () => 
   assert.match(logBlock, /allow update: if false;/);
   assert.match(logBlock, /allow delete: if false;/);
 });
+
+test('Visa Finder optional inquiry metadata enforces strict keys, bounded lists, and answersShared privacy guard', () => {
+  assert.match(rulesText, /function isValidVisaFinderMetadata\(vf\)/);
+  assert.match(rulesText, /vf\.inquirySource == 'visa_finder'/);
+  assert.match(rulesText, /vf\.submittedAnswers\.size\(\) <= 12/);
+  assert.match(rulesText, /vf\.answersShared == true \|\| vf\.submittedAnswers\.size\(\) == 0/);
+  assert.match(rulesText, /!\('visaFinder' in data\) \|\| isValidVisaFinderMetadata\(data\.visaFinder\)/);
+});
+

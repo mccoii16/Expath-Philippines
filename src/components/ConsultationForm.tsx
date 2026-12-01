@@ -10,12 +10,16 @@ import {
 } from '../lib/formValidation';
 import { getCurrentSubmissionAttribution } from '../lib/attribution';
 import { submitPublicInquiry } from '../lib/crmService';
+import { trackVisaFinderInquiryConversion } from '../lib/analytics';
+import type { VisaFinderEvaluation } from '../lib/visaFinderRules';
+import type { VisaFinderInquiryMetadata } from '../lib/visaFinderInquiry';
 import { MagneticButton } from './MagneticButton';
 
 interface ConsultationFormProps {
   defaultService?: string;
   theme?: 'dark' | 'light';
   idPrefix?: string;
+  visaFinderContext?: VisaFinderEvaluation;
 }
 
 interface SubmissionSuccess {
@@ -28,6 +32,7 @@ export function ConsultationForm({
   defaultService = '',
   theme = 'dark',
   idPrefix = 'consultation',
+  visaFinderContext,
 }: ConsultationFormProps) {
   const mappedInitial = mapSlugToServiceOption(defaultService) || defaultService;
 
@@ -42,6 +47,7 @@ export function ConsultationForm({
     consent: false,
   });
 
+  const [shareVisaFinderAnswers, setShareVisaFinderAnswers] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<ConsultationFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -103,7 +109,41 @@ export function ConsultationForm({
 
     setSubmitting(true);
     try {
-      const attribution = getCurrentSubmissionAttribution();
+      const baseAttribution = getCurrentSubmissionAttribution();
+      const attribution = visaFinderContext
+        ? {
+            ...baseAttribution,
+            leadSource: baseAttribution.utmSource
+              ? baseAttribution.leadSource
+              : 'Visa Finder',
+            submissionPage: '/visa-finder',
+          }
+        : baseAttribution;
+
+      const visaFinderPayload: VisaFinderInquiryMetadata | null = visaFinderContext
+        ? {
+            inquirySource: 'visa_finder',
+            sourcePage: '/visa-finder',
+            selectedPurpose: visaFinderContext.purpose,
+            selectedPurposeLabel: visaFinderContext.purposeLabel,
+            recommendedService:
+              visaFinderContext.primaryService?.officialName ?? '',
+            alternativeServices: visaFinderContext.alternatives.map(
+              (a) => a.service.shortTitle
+            ),
+            questionnaireVersion: visaFinderContext.questionnaireVersion,
+            answersShared: shareVisaFinderAnswers,
+            submittedAnswers: shareVisaFinderAnswers
+              ? visaFinderContext.answeredSummary.map(
+                  (item) => `${item.questionLabel}: ${item.answerLabel}`
+                )
+              : [],
+            assessmentFlags: visaFinderContext.assessmentFlags,
+            recommendationRationale: visaFinderContext.rationaleSummary,
+            submissionTimestamp: new Date().toISOString(),
+          }
+        : null;
+
       let referenceId = `EXP-${Math.random().toString(16).slice(2, 8).toUpperCase()}`;
       let responseMessage =
         'Your consultation request has been securely logged with Expath Philippines. Our Cebu team will review your inquiry and follow up promptly.';
@@ -119,6 +159,7 @@ export function ConsultationForm({
             ...validation.sanitized,
             leadSource: attribution.leadSource,
             submissionPage: attribution.submissionPage,
+            ...(visaFinderPayload ? { visaFinder: visaFinderPayload } : {}),
             companyWebsite: honeypot,
           }),
         });
@@ -148,6 +189,15 @@ export function ConsultationForm({
           referenceId,
           ...validation.sanitized,
           attribution,
+          visaFinder: visaFinderPayload,
+        });
+      }
+
+      if (visaFinderContext) {
+        trackVisaFinderInquiryConversion(referenceId, {
+          purpose_category: visaFinderContext.purpose,
+          service_slug: visaFinderContext.primaryService?.id ?? 'consultation',
+          outcome_type: visaFinderContext.outcomeType,
         });
       }
 
@@ -414,6 +464,82 @@ export function ConsultationForm({
           <p className={errorTextClass}>{errors.message}</p>
         ) : null}
       </div>
+
+      {visaFinderContext ? (
+        <div
+          className={`p-5 border rounded-[2px] space-y-3.5 ${
+            isDark
+              ? 'border-white/15 bg-white/[0.03]'
+              : 'border-[#101C34]/15 bg-white'
+          }`}
+        >
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              id={`${idPrefix}-share-answers`}
+              name="shareVisaFinderAnswers"
+              type="checkbox"
+              checked={shareVisaFinderAnswers}
+              onChange={(e) => setShareVisaFinderAnswers(e.target.checked)}
+              className="mt-1 h-4 w-4 accent-[#F5C400] cursor-pointer shrink-0"
+            />
+            <span className="space-y-1">
+              <span
+                className={`block text-sm font-medium ${
+                  isDark ? 'text-white' : 'text-[#101C34]'
+                }`}
+              >
+                Attach my Visa Finder answers to this consultation request
+                (optional)
+              </span>
+              <span
+                className={`block text-xs leading-relaxed ${
+                  isDark ? 'text-white/65' : 'text-[#4A5262]'
+                }`}
+              >
+                Your questionnaire answers stay private in your browser unless
+                you check this box and submit this form.
+              </span>
+            </span>
+          </label>
+
+          {shareVisaFinderAnswers &&
+          visaFinderContext.answeredSummary.length > 0 ? (
+            <div
+              className={`pt-3.5 border-t space-y-2 ${
+                isDark ? 'border-white/12' : 'border-[#101C34]/10'
+              }`}
+            >
+              <p
+                className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                  isDark ? 'text-[#F5C400]' : 'text-[#101C34]'
+                }`}
+              >
+                Responses that will be shared with Expath
+              </p>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                {visaFinderContext.answeredSummary.map((item) => (
+                  <div key={item.questionId}>
+                    <dt
+                      className={
+                        isDark ? 'text-white/55' : 'text-[#4A5262]'
+                      }
+                    >
+                      {item.questionLabel}
+                    </dt>
+                    <dd
+                      className={`font-medium mt-0.5 ${
+                        isDark ? 'text-white/90' : 'text-[#101C34]'
+                      }`}
+                    >
+                      {item.answerLabel}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <div>
         <label className="flex items-start gap-3 cursor-pointer">

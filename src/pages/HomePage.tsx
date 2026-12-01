@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,14 +16,12 @@ import { BrandMarquee } from '../components/home/BrandMarquee';
 import { HeroSection } from '../components/home/HeroSection';
 import { PathwaysDiscoverySection } from '../components/home/PathwaysDiscoverySection';
 import { ScrollProcessSection } from '../components/home/ScrollProcessSection';
-import { VisaAssistantSection } from '../components/home/VisaAssistantSection';
+import { VisaFinderHomepageSection } from '../components/visa-finder/VisaFinderHomepageSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function HomePage() {
   const pageRef = useRef<HTMLDivElement | null>(null);
-  const [selectedConsultationService, setSelectedConsultationService] =
-    useState('');
 
   const immigrationAssistance = getServicesByCategory('immigration-assistance');
 
@@ -55,11 +53,6 @@ export function HomePage() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
-
-  const handleAssistantConsultation = (serviceLabel: string) => {
-    setSelectedConsultationService(serviceLabel);
-    scrollToSection('consultation-section');
   };
 
   return (
@@ -178,6 +171,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* SECTION 06B: Compact Philippine Visa Finder Promotional Section */}
+      <VisaFinderHomepageSection />
+
       {/* SECTION 07: Scroll-Driven Process Timeline */}
       <ScrollProcessSection />
 
@@ -228,12 +224,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 09: Visa Discovery Assistant */}
-      <VisaAssistantSection
-        onSelectConsultationService={handleAssistantConsultation}
-      />
-
-      {/* SECTION 10: Genuine Uploaded Client Testimonials */}
+      {/* SECTION 09: Genuine Uploaded Client Testimonials */}
       <TestimonialsShowcase background="paper" id="home-testimonials" />
 
       {/* SECTION 11: Frequently Asked Questions */}
@@ -348,11 +339,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-7 bg-[#091224]/60 border border-white/12 p-7 sm:p-11">
-              <ConsultationForm
-                defaultService={selectedConsultationService}
-                theme="dark"
-                idPrefix="home-consult"
-              />
+              <ConsultationForm theme="dark" idPrefix="home-consult" />
             </div>
           </div>
         </div>

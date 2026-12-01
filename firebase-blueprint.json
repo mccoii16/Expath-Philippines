@@ -162,6 +162,47 @@
           "type": "string",
           "maxLength": 120
         },
+        "visaFinder": {
+          "type": "object",
+          "description": "Optional qualification metadata attached only when intentionally submitted from /visa-finder.",
+          "properties": {
+            "inquirySource": { "type": "string", "enum": ["visa_finder"] },
+            "sourcePage": { "type": "string", "maxLength": 120 },
+            "selectedPurpose": { "type": "string", "maxLength": 64 },
+            "selectedPurposeLabel": { "type": "string", "maxLength": 120 },
+            "recommendedService": { "type": "string", "maxLength": 120 },
+            "alternativeServices": {
+              "type": "array",
+              "items": { "type": "string", "maxLength": 120 }
+            },
+            "questionnaireVersion": { "type": "string", "maxLength": 32 },
+            "answersShared": { "type": "boolean" },
+            "submittedAnswers": {
+              "type": "array",
+              "items": { "type": "string", "maxLength": 240 }
+            },
+            "assessmentFlags": {
+              "type": "array",
+              "items": { "type": "string", "maxLength": 80 }
+            },
+            "recommendationRationale": { "type": "string", "maxLength": 600 },
+            "submissionTimestamp": { "type": "string", "maxLength": 40 }
+          },
+          "required": [
+            "inquirySource",
+            "sourcePage",
+            "selectedPurpose",
+            "selectedPurposeLabel",
+            "recommendedService",
+            "alternativeServices",
+            "questionnaireVersion",
+            "answersShared",
+            "submittedAnswers",
+            "assessmentFlags",
+            "recommendationRationale",
+            "submissionTimestamp"
+          ]
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"

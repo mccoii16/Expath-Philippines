@@ -95,6 +95,7 @@ export function buildServiceSchema(
 
 export const PUBLIC_SITEMAP_PATHS: string[] = [
   '/',
+  '/visa-finder',
   '/about',
   '/services',
   ...VISA_SERVICES.map((s) => s.path),
@@ -134,6 +135,38 @@ export function getRouteSeoMetadata(
       canonicalPath: '/',
       ogType: 'website',
       jsonLd: [orgSchema, buildFaqSchema(HOMEPAGE_FAQS)],
+    };
+  }
+
+  if (cleanPath === '/visa-finder') {
+    return {
+      title: 'Philippine Visa Finder – Find Your Visa Options | Expath Philippines',
+      description:
+        'Explore Philippine visa and immigration options based on your circumstances. Discover potentially relevant retirement, marriage, employment, tourist visa and immigration assistance services.',
+      canonicalPath: '/visa-finder',
+      ogType: 'website',
+      jsonLd: [
+        orgSchema,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'Philippine Visa Finder',
+          applicationCategory: 'UtilityApplication',
+          operatingSystem: 'Any',
+          url: `${origin}/visa-finder`,
+          description:
+            'Interactive preliminary Philippine visa and immigration guidance tool by Expath Philippines.',
+          provider: {
+            '@type': 'ProfessionalService',
+            name: COMPANY_INFO.legalName,
+            url: origin,
+          },
+        },
+        buildBreadcrumbSchema(origin, [
+          { name: 'Home', path: '/' },
+          { name: 'Visa Finder', path: '/visa-finder' },
+        ]),
+      ],
     };
   }
 

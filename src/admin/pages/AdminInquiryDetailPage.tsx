@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
+  Compass,
   Copy,
   ExternalLink,
   Kanban,
@@ -325,6 +326,116 @@ export function AdminInquiryDetailPage() {
               </div>
             </div>
           </div>
+
+          {/* Visa Finder Assessment Context (shown only for /visa-finder inquiries) */}
+          {inquiry.visaFinder ? (
+            <div className="bg-white dark:bg-[#101828] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <Compass
+                    size={16}
+                    className="text-[#101C34] dark:text-[#F5C400]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="text-sm font-semibold text-[#101C34] dark:text-white">
+                    Visa Finder Qualification Context
+                  </h3>
+                </div>
+                <span className="text-[11px] font-mono text-slate-400">
+                  v{inquiry.visaFinder.questionnaireVersion}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <p className="text-slate-400">Explored Purpose</p>
+                  <p className="font-medium text-slate-800 dark:text-slate-200 mt-0.5">
+                    {inquiry.visaFinder.selectedPurposeLabel}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-slate-400">Suggested Pathway</p>
+                  <p className="font-medium text-slate-800 dark:text-slate-200 mt-0.5">
+                    {inquiry.visaFinder.recommendedService ||
+                      'Individualized Consultation Recommended'}
+                  </p>
+                </div>
+              </div>
+
+              {inquiry.visaFinder.recommendationRationale ? (
+                <div className="space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Why Suggested
+                  </p>
+                  <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                    {inquiry.visaFinder.recommendationRationale}
+                  </p>
+                </div>
+              ) : null}
+
+              {inquiry.visaFinder.alternativeServices.length > 0 ? (
+                <div className="space-y-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Alternative Services Shown
+                  </p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">
+                    {inquiry.visaFinder.alternativeServices.join(' · ')}
+                  </p>
+                </div>
+              ) : null}
+
+              {inquiry.visaFinder.assessmentFlags.length > 0 ? (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Assessment Flags &amp; Review Considerations
+                  </p>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {inquiry.visaFinder.assessmentFlags.map((flag) => (
+                      <li
+                        key={flag}
+                        className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] font-medium text-amber-800 dark:text-amber-300"
+                      >
+                        {flag.replace(/_/g, ' ')}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Applicant Circumstances Shared
+                </p>
+                {inquiry.visaFinder.answersShared &&
+                inquiry.visaFinder.submittedAnswers.length > 0 ? (
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {inquiry.visaFinder.submittedAnswers.map((entry, idx) => {
+                      const sepIdx = entry.indexOf(': ');
+                      const qLabel =
+                        sepIdx > 0 ? entry.slice(0, sepIdx) : `Response ${idx + 1}`;
+                      const aLabel =
+                        sepIdx > 0 ? entry.slice(sepIdx + 2) : entry;
+                      return (
+                        <div
+                          key={`${qLabel}-${idx}`}
+                          className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800"
+                        >
+                          <dt className="text-slate-400">{qLabel}</dt>
+                          <dd className="font-medium text-slate-800 dark:text-slate-200 mt-0.5">
+                            {aLabel}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Visitor chose not to attach individual questionnaire answers.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : null}
 
           {/* Internal Staff Notes */}
           <div className="bg-white dark:bg-[#101828] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">

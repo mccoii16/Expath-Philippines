@@ -103,6 +103,14 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
+                    to="/visa-finder"
+                    className="hover:text-white editorial-link"
+                  >
+                    Visa Finder
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     to="/services"
                     className="hover:text-white editorial-link"
                   >

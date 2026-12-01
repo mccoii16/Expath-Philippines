@@ -177,10 +177,10 @@ export function Header() {
             />
           </Link>
 
-          {/* Zone 2: Desktop Navigation (5 concise links) */}
+          {/* Zone 2: Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-8"
+            className="hidden lg:flex items-center gap-7"
           >
             <Link
               to="/"
@@ -219,6 +219,14 @@ export function Header() {
                 />
               </button>
             </div>
+
+            <Link
+              to="/visa-finder"
+              data-active={location.pathname === '/visa-finder'}
+              className={navLinkClass(location.pathname === '/visa-finder')}
+            >
+              Visa Finder
+            </Link>
 
             <Link
               to="/about"
@@ -361,15 +369,25 @@ export function Header() {
                       );
                     })}
 
-                    <div className="col-span-3 pt-4 border-t border-[#101C34]/10 flex items-center justify-between">
-                      <Link
-                        to="/services"
-                        onClick={() => setMegaState(false)}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#101C34] editorial-link"
-                      >
-                        <span>View all visa & immigration services</span>
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </Link>
+                    <div className="col-span-3 pt-4 border-t border-[#101C34]/10 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-6">
+                        <Link
+                          to="/services"
+                          onClick={() => setMegaState(false)}
+                          className="inline-flex items-center gap-2 text-sm font-semibold text-[#101C34] editorial-link"
+                        >
+                          <span>View all visa & immigration services</span>
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          to="/visa-finder"
+                          onClick={() => setMegaState(false)}
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#101C34] editorial-link"
+                        >
+                          <span>Philippine Visa Finder</span>
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                      </div>
                       <span className="text-xs text-[#4A5262]">
                         {COMPANY_INFO.accreditation} · {COMPANY_INFO.city}
                       </span>
@@ -508,6 +526,7 @@ export function Header() {
                 <div className="space-y-3 border-b border-white/12 pb-6">
                   {[
                     { label: 'Home', to: '/' },
+                    { label: 'Visa Finder', to: '/visa-finder' },
                     { label: 'Services Overview', to: '/services' },
                     { label: 'About Us', to: '/about' },
                     { label: 'FAQs', to: '/faq' },

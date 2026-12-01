@@ -10,6 +10,7 @@ import {
   autoSyncInquiryToGoogleSheet,
   getServerAutoSyncStatus,
 } from './src/lib/googleSheetsServerSync';
+import { sanitizeVisaFinderInquiryMetadata } from './src/lib/visaFinderInquiry';
 
 dotenv.config();
 
@@ -194,6 +195,7 @@ async function startServer() {
       typeof body.submissionPage === 'string'
         ? body.submissionPage.trim().slice(0, 200)
         : '/contact';
+    const visaFinder = sanitizeVisaFinderInquiryMetadata(body.visaFinder);
 
     // Automatic 24/7 server-side Google Sheets append (non-blocking; Firestore remains primary record)
     const sheetSync = await autoSyncInquiryToGoogleSheet({
@@ -219,6 +221,7 @@ async function startServer() {
             leadSource,
             submissionPage,
             ...result.sanitized,
+            ...(visaFinder ? { visaFinder } : {}),
           }),
         });
         forwarded = upstream.ok;

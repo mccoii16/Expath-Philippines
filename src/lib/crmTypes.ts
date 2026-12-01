@@ -1,4 +1,7 @@
 import type { Timestamp } from 'firebase/firestore';
+import type { VisaFinderInquiryMetadata } from './visaFinderInquiry';
+
+export type { VisaFinderInquiryMetadata };
 
 export const INITIAL_SUPER_ADMIN_EMAIL = 'martiligando@gmail.com';
 export const DEFAULT_TIMEZONE = 'Asia/Manila';
@@ -85,6 +88,7 @@ export interface InquiryRecord {
   utmCampaign: string;
   utmContent: string;
   utmTerm: string;
+  visaFinder?: VisaFinderInquiryMetadata;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
 }
@@ -406,6 +410,7 @@ export const COMMUNICATION_CHANNEL_LABELS: Record<CommunicationChannel, string> 
 
 export const DEFAULT_LEAD_SOURCES = [
   'Direct Website',
+  'Visa Finder',
   'Organic Search',
   'Google Ads',
   'Facebook / Meta',

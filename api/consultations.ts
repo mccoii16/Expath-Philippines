@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { validateConsultationInput } from '../src/lib/formValidation.js';
 import { autoSyncInquiryToGoogleSheet } from '../src/lib/googleSheetsServerSync.js';
+import { sanitizeVisaFinderInquiryMetadata } from '../src/lib/visaFinderInquiry.js';
 
 interface VercelRequest extends IncomingMessage {
   body?: Record<string, unknown> | string;
@@ -114,6 +115,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     typeof body.leadSource === 'string' ? body.leadSource.trim().slice(0, 100) : 'Direct Website';
   const submissionPage =
     typeof body.submissionPage === 'string' ? body.submissionPage.trim().slice(0, 200) : '/contact';
+  const visaFinder = sanitizeVisaFinderInquiryMetadata(body.visaFinder);
 
   const sheetSync = await autoSyncInquiryToGoogleSheet({
     referenceId,
@@ -137,6 +139,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           leadSource,
           submissionPage,
           ...result.sanitized,
+          ...(visaFinder ? { visaFinder } : {}),
         }),
       });
       forwarded = upstream.ok;

@@ -52,6 +52,10 @@ import {
 } from './crmTypes';
 import { VERIFIED_TESTIMONIALS } from '../data/brand';
 import type { MarketingAttribution } from './attribution';
+import {
+  sanitizeVisaFinderInquiryMetadata,
+  type VisaFinderInquiryMetadata,
+} from './visaFinderInquiry';
 
 export interface CrmActor {
   uid: string;
@@ -173,9 +177,11 @@ export async function submitPublicInquiry(input: {
   message: string;
   consent: boolean;
   attribution: MarketingAttribution;
+  visaFinder?: VisaFinderInquiryMetadata | null;
 }): Promise<string> {
   const id = generateEntityId('inq');
-  const payload = {
+  const sanitizedVisaFinder = sanitizeVisaFinderInquiryMetadata(input.visaFinder);
+  const payload: Record<string, unknown> = {
     referenceId: clip(input.referenceId, 32),
     fullName: clip(input.fullName, 120),
     email: clip(input.email, 160).toLowerCase(),
@@ -201,6 +207,10 @@ export async function submitPublicInquiry(input: {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+
+  if (sanitizedVisaFinder) {
+    payload.visaFinder = sanitizedVisaFinder;
+  }
 
   try {
     await setDoc(doc(db, 'inquiries', id), payload);

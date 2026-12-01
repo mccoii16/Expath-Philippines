@@ -31,6 +31,11 @@ const SrrvRetirementVisaPage = lazy(() =>
     default: mod.SrrvRetirementVisaPage,
   }))
 );
+const VisaFinderPage = lazy(() =>
+  import('./pages/VisaFinderPage').then((mod) => ({
+    default: mod.VisaFinderPage,
+  }))
+);
 const FaqPage = lazy(() =>
   import('./pages/FaqPage').then((mod) => ({ default: mod.FaqPage }))
 );
@@ -126,6 +131,7 @@ function PublicAnimatedRoutes() {
               path="/services/ecc"
               element={<ServiceDetailPage slug="ecc" />}
             />
+            <Route path="/visa-finder" element={<VisaFinderPage />} />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/faqs" element={<Navigate to="/faq" replace />} />
             <Route path="/contact" element={<ContactPage />} />
